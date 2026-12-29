@@ -1,10 +1,52 @@
 # Wavelet Matrix
 
-[library/wavelet_matrix.cpp](library/wavelet_matrix.cpp) を C++23 で使う。
-他のスニペットと同様に `#include <bits/stdc++.h>` と `using namespace std;` を前提とする。
-キーは非負の B bit 整数 (1 ≤ B ≤ 64、既定 30)。負数を含む大小比較だけなら座標圧縮できる。圧縮すると元の値の XOR 順は保存されない。
+[一覧](../library/README.md) · [実装](../library/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp)
 
-## 区間を Binary Trie として扱う
+整数列の任意の区間を Binary Trie として扱う。値が固定なら `wavelet_matrix`、各位置の変更先を事前に列挙できるなら `offline_wavelet_matrix` を使う。
+
+## 最小例
+
+リポジトリのルートを include パスに追加する。
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+#include "library/wavelet_matrix.cpp"
+
+int main(){
+    vector<int> a = {5, 2, 5, 1};
+    wavelet_matrix<3> wm(a);
+    cout << wm.range(0, 3).kth(0) << '\n';  // 2
+}
+```
+
+## 構築
+
+| 宣言 | 内容 |
+| --- | --- |
+| `wavelet_matrix<B> wm(a)` | 長さ N の整数列から構築 |
+| `offline_wavelet_matrix<B> wm(a, updates)` | 初期値と変更候補の組 `(位置, 値)` から構築。重複可、順序は任意 |
+
+キーは非負の B bit 整数（1 ≤ B ≤ 64、既定 30）。座標圧縮すると元の値の XOR 順は保存されない。
+添字は 0 始まり。空列と空区間も扱える。
+
+## 区間クエリ
+
+`auto t = wm.range(l, r)` で `[l, r)` の view を取得する（0 ≤ l ≤ r ≤ N）。
+`mask` の既定値は 0。比較する値を `y = a[i] ^ mask` とする。
+
+| 操作 | 戻り値・動作 |
+| --- | --- |
+| `t.size()` | 有効な要素数 |
+| `t.count(x)` | 値が x の要素数 |
+| `t.kth(k, mask)` | y の昇順で 0 始まりの k 番目の y。空区間では呼べない |
+| `t.count_less(x, mask)` | y < x の要素数 |
+| `t.freq(lo, hi, mask)` | lo ≤ y < hi の要素数 |
+| `t.visit(lo, hi, f, mask)` | lo ≤ y < hi の部分木ごとに `f(d, l, r)` を呼ぶ |
+| `t.child(b)` | 次のビットが b の子。残りビット数が正で b は 0 または 1 |
+
+個数は `long long`、値・値域の端点・マスクは `unsigned long long`。値域は lo ≤ hi とする。
+以下の例は順に同じスコープで使う。
 
 ```cpp
 vector<int> a = {5, 2, 5, 1};
@@ -21,6 +63,7 @@ t.freq(1, 3, 4);         // 1 <= (a[i] ^ 4) < 3 が 2 個
 `child(0)` と `child(1)` で次のビットを指定できる。子の値は残りの下位ビットのみ。
 `size()` は有効要素数。`kth(k,mask)` は XOR 後の値を返す。k は 0 以上 size() 未満。
 view は本体を参照するので本体の生存中に使う。
+更新版では取得済みの view にも変更が反映される。
 
 ## 段ごとにデータを載せる
 
@@ -71,6 +114,14 @@ auto weighted_kth = [&](auto v, long long k){
 
 ## 更新
 
+| 操作 | 動作 |
+| --- | --- |
+| `wm.for_each_layer(f)` | 段 B から 0 まで `f(d, order)` を呼ぶ |
+| `wm.for_each_point(p, f)` | 元の位置 p に対応する各段の位置 j で `f(d, j)` を呼ぶ |
+| `dyn.get(p)` | 位置 p の現在値を返す（更新版のみ） |
+| `dyn.set(p, x)` | 位置 p を初期値または登録済みの候補 x に変更（更新版のみ） |
+| `dyn.set(p, x, f)` | 各段の旧位置と新位置で `f(d, j, on)` を呼ぶ。同じ値への更新では呼ばない |
+
 重みだけを変更するなら静的版の各段に BIT やセグ木を置き、
 `wm.for_each_point(p, f)` で各段の f(d,j) を呼んで更新する。
 
@@ -107,7 +158,17 @@ dyn.range(0, 3).visit(2, 6, [&](int d, int l, int r){
 
 ## 計算量
 
-- 静的版は構築 O(BN)、標準クエリ O(B)。
-- 更新版は初期値を含む候補の延べ数を M として構築 O(M log M + BM)、更新・標準クエリ O(B log(M+1))。有効フラグは 64 個ずつまとめて Fenwick Tree で管理する。
-- visit は O(B) 個の区間を返す。各段の追加データの構築・更新・集計コストは別途かかる。
+初期値を含む候補の延べ数を M、L = 1 + log₂(M+1) とする。コールバックの実行時間は除く。
+
+| 操作 | 静的版 | 更新版 |
+| --- | --- | --- |
+| 構築 | O(BN) | O(ML + BM) |
+| `range`、`child` | O(1) | O(1) |
+| `size`、`count` | O(1)、O(B) | O(L)、O(B + L) |
+| `kth`、`count_less`、`freq`、`visit` | O(B) | O(BL) |
+| `for_each_layer`、`for_each_point` | O(BN)、O(B) | O(BM)、O(B) |
+| `get`、`set` | — | O(1)、O(BL) |
+
+- 各段のビット列は 64 個ずつまとめて管理する。更新版では有効フラグの集計に Fenwick Tree を使う。
+- `visit` は O(B) 個の区間を返す。
 - 64 bit で上端 2^64 は表現できない。全域は view 自体を使い、上端のない個数は size() から count_less を引く。
