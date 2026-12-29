@@ -64,7 +64,47 @@ void test(int n){
         assert(got == want);
     }
 }
-int main(){
+
+template<class Matrix>
+void test_boundaries(const Matrix& wm, int n){
+    for(int p : {0,n}){
+        auto empty = wm.range(p,p);
+        assert(empty.size() == 0 && empty.freq(0,2) == 0);
+        empty.visit(0,2,[](int,int,int){ assert(false); });
+    }
+    if(!n) return;
+    auto t = wm.range(0,n);
+    assert(t.count(1) == n && t.count(2) == 0);
+    assert(t.count_less(1) == 0 && t.count_less(2) == n);
+    assert(t.kth(0) == 1 && t.kth(n-1,1) == 0);
+    assert(t.freq(1,1) == 0 && t.freq(1,2) == n);
+    t.visit(1,1,[](int,int,int){ assert(false); });
+    assert(wm.range(n-1,n).kth(0) == 1);
+    assert(t.kth(0,2) == 3 && t.freq(3,4,2) == n);
+}
+
+void test_block_boundaries(){
+    for(int n : {0,1,63,64,65,127,128,129}){
+        vector<int> a(n,1);
+        test_boundaries(wavelet_matrix<1>(a),n);
+        test_boundaries(offline_wavelet_matrix<1>(a,{}),n);
+    }
+    vector<int> a(65,1);
+    offline_wavelet_matrix<1> wm(a,{{0,0},{63,0},{64,0}});
+    auto t = wm.range(0,65);
+    for(int p : {0,63,64}){
+        wm.set(p,0);
+        wm.set(p,0,[](int,int,bool){ assert(false); });
+        assert(wm.range(p,p+1).kth(0) == 0);
+    }
+    assert(t.count(0) == 3 && t.kth(2) == 0 && t.kth(3) == 1);
+    assert(wm.range(1,63).count(0) == 0);
+    assert(wm.range(63,65).count(0) == 2);
+    for(int p : {64,63,0}) wm.set(p,1);
+    test_boundaries(wm,65);
+}
+
+void test_full_width(){
     constexpr U top = 1ULL << 63, mx = ~0ULL;
     vector<U> a = {0, top, mx, mx};
     wavelet_matrix<64> wm(a);
@@ -84,7 +124,11 @@ int main(){
     assert(u.count(mx) == 3);
     dyn.set(1,top);
     assert(u.count(mx) == 2 && u.kth(1) == top);
+}
 
+int main(){
+    test_block_boundaries();
+    test_full_width();
     for(int n : {0,1,63,64,65,128,513}){
         test<1,false>(n);
         test<8,true>(n);
