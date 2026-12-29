@@ -42,6 +42,24 @@ struct wavelet_base{
             assert(d && (b == 0 || b == 1));
             return {tree, d-1, tree->map_pos(l,d-1,b), tree->map_pos(r,d-1,b)};
         }
+        // f(left, right) が選んだ枝を上位ビットから連結する。
+        template<class F>
+        U descend(F&& f) const {
+            auto t = *this;
+            U ans = 0;
+            while(t.d){
+                int i = t.d-1;
+                int a = tree->bits[i].rank(t.l), b = tree->bits[i].rank(t.r);
+                const view left{tree, i, t.l-a, t.r-b};
+                const view right{tree, i, tree->mid[i]+a, tree->mid[i]+b};
+                int bit = f(left, right);
+                assert(bit == 0 || bit == 1);
+                ans = (ans << 1) | bit;
+                t = bit ? right : left;
+            }
+            assert(t.size() > 0);
+            return ans;
+        }
         long long count(U x) const {
             auto t = *this;
             if(d < 64 && (x >> d)) return 0;

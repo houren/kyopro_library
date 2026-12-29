@@ -5,6 +5,44 @@ using namespace std;
 using U = unsigned long long;
 mt19937_64 rng(42);
 
+U kth_largest(auto t, long long k){
+    return t.descend([&](auto left, auto right){
+        long long n = right.size();
+        if(k < n) return 1;
+        k -= n;
+        assert(k < left.size());
+        return 0;
+    });
+}
+
+void test_weighted_kth(){
+    vector<int> a = {7,0,3,7,1,0}, w = {0,2,0,3,1,1};
+    wavelet_matrix<3> wm(a);
+    vector<vector<long long>> s(4);
+    wm.for_each_layer([&](int d, const vector<int>& order){
+        s[d].push_back(0);
+        for(int p : order) s[d].push_back(s[d].back()+w[p]);
+    });
+    for(int l=0; l<(int)a.size(); ++l){
+        vector<U> values;
+        for(int r=l+1; r<=(int)a.size(); ++r){
+            values.insert(values.end(),w[r-1],a[r-1]);
+            sort(values.begin(),values.end());
+            auto t = wm.range(l,r);
+            for(int i=0; i<(int)values.size(); ++i){
+                long long k = i;
+                U x = t.descend([&](auto left, auto){
+                    long long sum = s[left.d][left.r] - s[left.d][left.l];
+                    if(k < sum) return 0;
+                    k -= sum;
+                    return 1;
+                });
+                assert(x == values[i]);
+            }
+        }
+    }
+}
+
 template<int B, bool offline>
 void test(int n){
     auto key = [](){ return rng() & (~0ULL >> (64-B)); };
@@ -56,6 +94,7 @@ void test(int n){
         if(l < r){
             int k = rng()%(r-l);
             assert(t.kth(k,mask) == v[k]);
+            assert(kth_largest(t,k) == t.kth(r-l-1-k));
         }
         t.visit(lo,hi,[&](int d, int L, int R){
             for(int j=L; j<R; ++j) if(ids[d][j]>=0) got.push_back(ids[d][j]);
@@ -77,6 +116,8 @@ void test_boundaries(const Matrix& wm, int n){
     assert(t.count(1) == n && t.count(2) == 0);
     assert(t.count_less(1) == 0 && t.count_less(2) == n);
     assert(t.kth(0) == 1 && t.kth(n-1,1) == 0);
+    assert(kth_largest(t,n-1) == 1);
+    assert(t.child(1).descend([](auto,auto){ assert(false); return 0; }) == 0);
     assert(t.freq(1,1) == 0 && t.freq(1,2) == n);
     t.visit(1,1,[](int,int,int){ assert(false); });
     assert(wm.range(n-1,n).kth(0) == 1);
@@ -110,6 +151,8 @@ void test_full_width(){
     wavelet_matrix<64> wm(a);
     auto t = wm.range(0,4);
     assert(t.kth(3) == mx && t.count(mx) == 2);
+    assert(kth_largest(t,0) == mx && kth_largest(t,3) == 0);
+    assert(kth_largest(t.child(1),0) == top-1);
     assert(t.child(1).count(top-1) == 2);
     assert(t.count_less(mx) == 2 && t.kth(0,mx) == 0);
     int seen = 0;
@@ -127,6 +170,7 @@ void test_full_width(){
 }
 
 int main(){
+    test_weighted_kth();
     test_block_boundaries();
     test_full_width();
     for(int n : {0,1,63,64,65,128,513}){

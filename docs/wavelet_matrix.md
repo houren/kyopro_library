@@ -44,6 +44,7 @@ int main(){
 | `t.freq(lo, hi, mask)` | lo ≤ y < hi の要素数 |
 | `t.visit(lo, hi, f, mask)` | lo ≤ y < hi の部分木ごとに `f(d, l, r)` を呼ぶ |
 | `t.child(b)` | 次のビットが b の子。残りビット数が正で b は 0 または 1 |
+| `t.descend(f)` | 各段で `f(left, right)` が選んだビットを連結し、値を返す |
 
 個数は `long long`、値・値域の端点・マスクは `unsigned long long`。値域は lo ≤ hi とする。
 以下の例は順に同じスコープで使う。
@@ -64,6 +65,30 @@ t.freq(1, 3, 4);         // 1 <= (a[i] ^ 4) < 3 が 2 個
 `size()` は有効要素数。`kth(k,mask)` は XOR 後の値を返す。k は 0 以上 size() 未満。
 view は本体を参照するので本体の生存中に使う。
 更新版では取得済みの view にも変更が反映される。
+
+## descend で探索する
+
+非空の view から始める。左右の子を受け取り、有効な要素がある側を選ぶ。左なら 0、右なら 1 を返す。
+コールバックは上位ビットから順に `t.d` 回呼ばれる。途中の部分木から始めた場合、戻り値は残りの下位ビットのみ。葉からなら 0 を返す。
+
+### Range kth largest
+
+大きい順に 0 始まりで k 番目を求めるだけなら `t.kth(t.size()-1-k)` でよい。
+同じ探索を自分で書くときは、大きい値が集まる右の子から数える。
+
+```cpp
+auto kth_largest = [](auto v, long long k){
+    assert(0 <= k && k < v.size());
+    return v.descend([&](auto, auto right){
+        long long n = right.size();
+        if(k < n) return 1;
+        k -= n;
+        return 0;
+    });
+};
+assert(kth_largest(t, 0) == 5);
+assert(kth_largest(t, 2) == 2);
+```
 
 ## 段ごとにデータを載せる
 
@@ -91,25 +116,21 @@ t.visit(2, 6, [&](int d, int l, int r){
 
 ### 重み付き kth
 
-重みが非負整数なら、各値を重みの回数だけ並べた列での k 番目も求まる。
+非負整数の重みを出現回数とみなし、小さい順に 0 始まりで k 番目を求める。
+上で構築した累積和 `s` から左の子の重みを引く。この例では 2 が 7 個、5 が 7 個ある。
 
 ```cpp
 auto weighted_kth = [&](auto v, long long k){
     assert(0 <= k && k < s[v.d][v.r] - s[v.d][v.l]);
-    unsigned long long x = 0;
-    while(v.d){
-        auto z = v.child(0);
-        long long cnt = s[z.d][z.r] - s[z.d][z.l];
-        if(k < cnt) v = z;
-        else {
-            k -= cnt;
-            x |= 1ULL << (v.d-1);
-            v = v.child(1);
-        }
-    }
-    return x;
+    return v.descend([&](auto left, auto){
+        long long sum = s[left.d][left.r] - s[left.d][left.l];
+        if(k < sum) return 0;
+        k -= sum;
+        return 1;
+    });
 };
-// weighted_kth(t, 7) == 5
+assert(weighted_kth(t, 6) == 2);
+assert(weighted_kth(t, 7) == 5);
 ```
 
 ## 更新
@@ -164,6 +185,7 @@ dyn.range(0, 3).visit(2, 6, [&](int d, int l, int r){
 | --- | --- | --- |
 | 構築 | O(BN) | O(ML + BM) |
 | `range`、`child` | O(1) | O(1) |
+| `descend` | O(B) | O(B + L) |
 | `size`、`count` | O(1)、O(B) | O(L)、O(B + L) |
 | `kth`、`count_less`、`freq`、`visit` | O(B) | O(BL) |
 | `for_each_layer`、`for_each_point` | O(BN)、O(B) | O(BM)、O(B) |
@@ -171,4 +193,5 @@ dyn.range(0, 3).visit(2, 6, [&](int d, int l, int r){
 
 - 各段のビット列は 64 個ずつまとめて管理する。更新版では有効フラグの集計に Fenwick Tree を使う。
 - `visit` は O(B) 個の区間を返す。
+- 更新版の `descend` で毎段 `size()` を呼ぶと、合計 O(BL)。
 - 64 bit で上端 2^64 は表現できない。全域は view 自体を使い、上端のない個数は size() から count_less を引く。
