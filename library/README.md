@@ -5,6 +5,7 @@
 | 幾何 | [偏角ソート](../docs/argument_sort.md) | 整数座標の点を中心まわりの偏角順に並べる | [実装](geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp) |
 | データ構造 | [Binary Indexed Tree](../docs/binary_indexed_tree.md) | 線形構築、一点加算、区間和、累積和の下限探索 | [実装](data_structure/binary_indexed_tree.cpp) · [テスト](../test/binary_indexed_tree.cpp) |
 | データ構造 | [区間加算 Binary Indexed Tree](../docs/range_add_binary_indexed_tree.md) | 線形構築、区間加算、区間和 | [実装](data_structure/range_add_binary_indexed_tree.cpp) · [テスト](../test/range_add_binary_indexed_tree.cpp) |
+| データ構造 | [Sparse Table](../docs/sparse_table.md) | 静的な区間最小値などを定数時間で取得 | [実装](data_structure/sparse_table.cpp) · [テスト](../test/sparse_table.cpp) |
 | データ構造 | [Wavelet Matrix](../docs/wavelet_matrix.md) | 区間の k 番目・頻度・XOR 順の検索、事前登録した値への更新 | [実装](data_structure/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp) |
 
 ## Library Checker
@@ -19,3 +20,4 @@
 | 一点更新と区間の頻度 | [Point Set Range Frequency](../verify/yosupo/point_set_range_frequency.cpp) |
 | 区間の異なる値の個数 | [Static Range Count Distinct](../verify/yosupo/static_range_count_distinct.cpp) |
 | 各段の累積和と矩形和 | [Rectangle Sum](../verify/yosupo/rectangle_sum.cpp) |
+| Sparse Table の区間最小値 | [Static RMQ](../verify/yosupo/staticrmq.cpp) |
