@@ -4,3 +4,14 @@
 | --- | --- | --- | --- |
 | 幾何 | [偏角ソート](../docs/argument_sort.md) | 整数座標の点を中心まわりの偏角順に並べる | [実装](geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp) |
 | データ構造 | [Wavelet Matrix](../docs/wavelet_matrix.md) | 区間の k 番目・頻度・XOR 順の検索、事前登録した値への更新 | [実装](data_structure/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp) |
+
+## Library Checker
+
+| 対象 | 検証コード |
+| --- | --- |
+| 偏角ソート | [Sort Points by Argument](../verify/yosupo/sort_points_by_argument.cpp) |
+| 区間の k 番目 | [Range Kth Smallest](../verify/yosupo/range_kth_smallest.cpp) |
+| 区間の頻度 | [Static Range Frequency](../verify/yosupo/static_range_frequency.cpp) |
+| 一点更新と区間の頻度 | [Point Set Range Frequency](../verify/yosupo/point_set_range_frequency.cpp) |
+| 区間の異なる値の個数 | [Static Range Count Distinct](../verify/yosupo/static_range_count_distinct.cpp) |
+| 各段の累積和と矩形和 | [Rectangle Sum](../verify/yosupo/rectangle_sum.cpp) |

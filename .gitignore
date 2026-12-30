@@ -3,3 +3,6 @@ __pycache__/
 /combined.cpp
 /a.out
 /a.exe
+/.cache/
+/.venv/
+/.competitive-verifier/

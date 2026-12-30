@@ -11,3 +11,27 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/verify.py --sanitize
+
+  library-checker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r verify/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .competitive-verifier/result.json
+          key: yosupo-${{ matrix.shard }}-${{ hashFiles('verify/config.toml', 'verify/requirements.txt', 'tools/verify_external.sh') }}-${{ github.sha }}
+          restore-keys: |
+            yosupo-${{ matrix.shard }}-${{ hashFiles('verify/config.toml', 'verify/requirements.txt', 'tools/verify_external.sh') }}-
+      - run: sh tools/verify_external.sh --split 2 --split-index ${{ matrix.shard }} --write-summary

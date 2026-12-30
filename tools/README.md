@@ -27,6 +27,32 @@ python3 tools/verify.py --sanitize  # CI と同じ未定義動作検査付き
 python3 tools/verify.py --staged    # ステージ済みの内容を検証
 ```
 
+## Library Checker で検証する
+
+Linux / WSL で Git、GCC、Python の仮想環境を使う。初回は次を実行する。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r verify/requirements.txt
+sh tools/verify_external.sh
+```
+
+次回からは仮想環境を有効にして `sh tools/verify_external.sh` を実行する。
+competitive-verifier が GitHub から公式問題リポジトリを取得・更新し、テストデータを生成して公式チェッカーで判定する。
+検証結果を `.competitive-verifier/result.json` に保存し、解答・依存ファイル・テストデータのハッシュが一致する成功済みの検証を省く。
+取得済みのデータだけで検証する場合は `sh tools/verify_external.sh --no-download` を使う。
+
+問題を追加するときは `verify/yosupo/<問題名>.cpp` の先頭に次の形式で URL を書き、解答を実装する。
+
+```cpp
+// competitive-verifier: PROBLEM https://judge.yosupo.jp/problem/range_kth_smallest
+```
+
+検出対象は Git 管理下のファイル。新規ファイルは `git add -N verify/yosupo/<問題名>.cpp` で検出対象にできる。
+[一覧](../library/README.md) に検証コードへのリンクを追加する。
+GitHub Actions では外部検証を 2 並列で実行し、各ジョブのサマリーに結果を表示する。
+
 ## pre-commit を有効にする
 
 ```sh
