@@ -2,7 +2,7 @@
 
 [一覧](../library/README.md) · [実装](../library/tree/euler_tour.cpp) · [テスト](../test/euler_tour.cpp) · [部分木和の例](../verify/yosupo/vertex_add_subtree_sum.cpp)
 
-頂点番号をそのまま渡して一点更新・経路和・部分木和を扱う。辺の値は子の頂点に置く。
+頂点番号をそのまま渡して一点更新・経路和・部分木和を扱う。[Heavy-Light Decomposition](heavy_light_decomposition.md) と共通の呼び方で使える。辺の値は子の頂点に置く。
 
 ## コンストラクタ
 
