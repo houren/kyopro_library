@@ -41,8 +41,17 @@ class wavelet_base{
     friend class ::wavelet_matrix<B>;
     friend class ::offline_wavelet_matrix<B>;
     wavelet_base() = default;
-    using U = unsigned long long;
-    static_assert(1 <= B && B <= 64);
+    using U = conditional_t<(B <= 64), unsigned long long, __uint128_t>;
+    static constexpr int width = numeric_limits<U>::digits;
+    static_assert(1 <= B && B <= width);
+
+    template<class T>
+    static U key(T x){
+        static_assert(numeric_limits<T>::is_integer);
+        if constexpr(numeric_limits<T>::is_signed) assert(x >= 0);
+        if constexpr(numeric_limits<T>::digits > B) assert((x >> B) == 0);
+        return U(x);
+    }
     class view{
         friend class wavelet_base;
         const wavelet_base* tree;
@@ -75,14 +84,14 @@ class wavelet_base{
         }
         long long count(U x) const {
             auto t = *this;
-            if(d < 64 && (x >> d)) return 0;
+            if(d < width && (x >> d)) return 0;
             while(t.d) t = t.child(x >> (t.d-1) & 1);
             return t.size();
         }
         U kth(long long k, U mask = 0) const {
             assert(0 <= k && k < size());
             auto t = *this;
-            U ans = d == 64 ? 0 : (mask >> d) << d;
+            U ans = d == width ? 0 : (mask >> d) << d;
             while(t.d){
                 int i = t.d-1, b = mask >> i & 1;
                 auto left = t.child(b);
@@ -90,14 +99,14 @@ class wavelet_base{
                 if(k < n) t = left;
                 else {
                     k -= n;
-                    ans |= 1ULL << i;
+                    ans |= U(1) << i;
                     t = t.child(b^1);
                 }
             }
             return ans;
         }
         long long count_less(U x, U mask = 0) const {
-            if(d < 64 && (x >> d) != (mask >> d))
+            if(d < width && (x >> d) != (mask >> d))
                 return x > mask ? size() : 0;
             auto t = *this;
             long long ans = 0;
@@ -122,7 +131,7 @@ class wavelet_base{
             assert(lo <= hi);
             if(lo == hi) return;
             auto dfs = [&](auto& self, view t, U low) -> void {
-                U high = low | (t.d ? ~0ULL >> (64-t.d) : 0);
+                U high = low | (t.d ? ~U(0) >> (width-t.d) : 0);
                 if(high < lo || hi <= low || !t.size()) return;
                 if(lo <= low && high < hi){
                     f(t.d, t.l, t.r);
@@ -130,9 +139,9 @@ class wavelet_base{
                 }
                 int i = t.d-1, b = mask >> i & 1;
                 self(self, t.child(b), low);
-                self(self, t.child(b^1), low | (1ULL << i));
+                self(self, t.child(b^1), low | (U(1) << i));
             };
-            dfs(dfs, *this, d == 64 ? 0 : (mask >> d) << d);
+            dfs(dfs, *this, d == width ? 0 : (mask >> d) << d);
         }
     };
     view root(int l, int r) const { return {this, B, l, r}; }
@@ -143,7 +152,6 @@ class wavelet_base{
     // bits[i] は bit i で分ける前、active[i] は分けた後の順序。
     void build(vector<U> a, vector<char> on){
         int n = a.size();
-        if constexpr(B < 64) for(U x : a) assert((x >> B) == 0);
         bits.assign(B, rank_bits<false>(n));
         if constexpr(offline){
             active.assign(B+1, rank_bits<true>(n));
@@ -209,14 +217,18 @@ class wavelet_base{
 };
 } // namespace wavelet_detail
 
-template<int B = 30>
+template<int B>
 class wavelet_matrix : private wavelet_detail::wavelet_base<B,false>{
+    using U = typename wavelet_detail::wavelet_base<B,false>::U;
     int n;
 public:
     using view = typename wavelet_detail::wavelet_base<B,false>::view;
     template<class T>
     explicit wavelet_matrix(const vector<T>& a): n(a.size()){
-        this->build(vector<unsigned long long>(a.begin(), a.end()), {});
+        vector<U> keys;
+        keys.reserve(n);
+        for(T x : a) keys.push_back(this->key(x));
+        this->build(move(keys), {});
     }
     template<class F>
     void for_each_layer(F f) const {
@@ -235,9 +247,12 @@ public:
     }
 };
 
-template<int B = 30>
+template<class T>
+wavelet_matrix(const vector<T>&) -> wavelet_matrix<numeric_limits<T>::digits>;
+
+template<int B>
 class offline_wavelet_matrix : private wavelet_detail::wavelet_base<B,true>{
-    using U = unsigned long long;
+    using U = typename wavelet_detail::wavelet_base<B,true>::U;
     int n;
     vector<int> start, cur;
     vector<U> values;
@@ -249,10 +264,10 @@ public:
     offline_wavelet_matrix(const vector<T>& a, const vector<pair<int,T>>& updates)
         : n(a.size()), start(n+1), cur(n){
         vector<vector<U>> xs(n);
-        for(int i=0; i<n; ++i) xs[i].push_back(a[i]);
+        for(int i=0; i<n; ++i) xs[i].push_back(this->key(T(a[i])));
         for(auto [p,x] : updates){
             assert(0 <= p && p < n);
-            xs[p].push_back(x);
+            xs[p].push_back(this->key(x));
         }
         vector<char> on;
         for(int i=0; i<n; ++i){
@@ -305,3 +320,7 @@ public:
         cur[p] = q;
     }
 };
+
+template<class T>
+offline_wavelet_matrix(const vector<T>&, const vector<pair<int,T>>&)
+    -> offline_wavelet_matrix<numeric_limits<T>::digits>;

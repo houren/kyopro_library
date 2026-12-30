@@ -17,10 +17,16 @@ concept encapsulated_matrix =
     (!requires(typename T::view v){ v.tree; }) &&
     (!is_aggregate_v<typename T::view>);
 
-static_assert(encapsulated_matrix<wavelet_matrix<>>);
-static_assert(encapsulated_matrix<offline_wavelet_matrix<>>);
+static_assert(encapsulated_matrix<wavelet_matrix<1>>);
+static_assert(encapsulated_matrix<offline_wavelet_matrix<1>>);
 
-U kth_largest(auto t, long long k){
+template<template<int...> class Matrix>
+concept has_default_width = requires { typename Matrix<>; };
+
+static_assert(!has_default_width<wavelet_matrix>);
+static_assert(!has_default_width<offline_wavelet_matrix>);
+
+auto kth_largest(auto t, long long k){
     return t.descend([&](auto left, auto right){
         long long n = right.size();
         if(k < n) return 1;
@@ -160,10 +166,13 @@ void test_block_boundaries(){
     test_boundaries(wm,65);
 }
 
+template<class T>
 void test_full_width(){
-    constexpr U top = 1ULL << 63, mx = ~0ULL;
-    vector<U> a = {0, top, mx, mx};
-    wavelet_matrix<64> wm(a);
+    constexpr int width = numeric_limits<T>::digits;
+    constexpr T top = T(1) << (width-1), mx = numeric_limits<T>::max();
+    vector<T> a = {0, top, mx, mx};
+    wavelet_matrix wm(a);
+    static_assert(same_as<decltype(wm),wavelet_matrix<width>>);
     auto t = wm.range(0,4);
     assert(t.kth(3) == mx && t.count(mx) == 2);
     assert(kth_largest(t,0) == mx && kth_largest(t,3) == 0);
@@ -176,18 +185,44 @@ void test_full_width(){
         seen += r-l;
     },mx);
     assert(seen == 2);
-    offline_wavelet_matrix<64> dyn(a, {{1,mx},{1,mx}});
+    offline_wavelet_matrix dyn(a, {{1,mx},{1,mx}});
+    static_assert(same_as<decltype(dyn),offline_wavelet_matrix<width>>);
     auto u = dyn.range(0,4);
     dyn.set(1,mx);
-    assert(u.count(mx) == 3);
+    assert(dyn.get(1) == mx && u.count(mx) == 3);
     dyn.set(1,top);
     assert(u.count(mx) == 2 && u.kth(1) == top);
+}
+
+void test_deduction(){
+    vector<int> a = {0, INT_MAX};
+    wavelet_matrix wm(a);
+    static_assert(same_as<decltype(wm),wavelet_matrix<31>>);
+    assert(wm.range(0,2).kth(1) == INT_MAX);
+    vector<long long> b = {0, 1};
+    vector<pair<int,long long>> updates = {{0,LLONG_MAX}};
+    offline_wavelet_matrix dyn(b,updates);
+    static_assert(same_as<decltype(dyn),offline_wavelet_matrix<63>>);
+    dyn.set(0,LLONG_MAX);
+    assert(dyn.range(0,2).kth(1) == LLONG_MAX);
+    wavelet_matrix<1> small(b);
+    assert(small.range(0,2).d == 1);
+    constexpr __uint128_t high = __uint128_t(1) << 64;
+    vector<__uint128_t> c = {1,high+1};
+    wavelet_matrix<65> wide(c);
+    auto t = wide.range(0,2);
+    assert(t.count(1) == 1 && t.kth(1) == high+1);
+    assert(t.freq(high,high+2) == 1 && t.count_less(high<<1) == 2);
+    assert(t.kth(0,high<<1) == (high<<1)+1);
 }
 
 int main(){
     test_weighted_kth();
     test_block_boundaries();
-    test_full_width();
+    test_deduction();
+    test_full_width<U>();
+    test_full_width<__int128_t>();
+    test_full_width<__uint128_t>();
     for(int n : {0,1,63,64,65,128,513}){
         test<1,false>(n);
         test<8,true>(n);

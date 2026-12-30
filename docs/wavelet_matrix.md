@@ -4,20 +4,27 @@
 
 整数列の区間を Binary Trie として扱う。値を変更しない場合は `wavelet_matrix`、変更先が事前に分かる場合は `offline_wavelet_matrix` を使う。
 
-以下では **`U` は `unsigned long long`（符号なし 64 ビット整数）**、`T` は入力の整数型、`F` は関数やラムダの型を表す。
+`T` は入力配列の整数型、`B` はビット数（段数）、`F` は関数やラムダの型を表す。
+クエリの値型 **`U` は 64 段以下なら `unsigned long long`、65 段以上なら `__uint128_t`** となる。
 
 ## コンストラクタ
 
 ```cpp
-(1) wavelet_matrix<B> wm(const vector<T>& a)
-(2) offline_wavelet_matrix<B> wm(const vector<T>& a, const vector<pair<int, T>>& updates)
+(1) wavelet_matrix wm(const vector<T>& a)
+(2) offline_wavelet_matrix dyn(const vector<T>& a, const vector<pair<int, T>>& updates)
 ```
 
 長さ $N$ の整数列 `a` から構築する。(2) では `updates` に変更クエリごとの組 `{位置, 変更後の値}` を渡す。登録順は任意で、重複も許す。構築時には変更を適用しない。
 
+`wavelet_matrix wm(a);` のように山括弧ごと省くと、`a` の要素型から `B = numeric_limits<T>::digits` を推論する。符号ビットは含めない。
+例えば `int` は 31 段、`long long` は 63 段、`__int128_t` は 127 段、`__uint128_t` は 128 段になる。
+
+値域が狭い場合は `wavelet_matrix<20> wm(a);` や `offline_wavelet_matrix<20> dyn(a, updates);` のように段数を指定できる。
+空の `<>` は指定できない。
+
 **制約**
 
-- ビット数の範囲は $1 \le B \le 64$ で、省略時は 30（`wavelet_matrix<> wm(a);`）。
+- $1 \le B \le 128$
 - 初期値と変更後の値は $0$ 以上 $2^B$ 未満。
 - 位置は $0$ 以上 $N$ 未満。添字と順位はすべて 0 始まり。
 
@@ -201,7 +208,7 @@ using namespace std;
 
 int main(){
     vector<int> a = {5, 2, 5, 1};
-    wavelet_matrix<3> wm(a);
+    wavelet_matrix wm(a);
     cout << wm.range(0, 3).kth(0) << '\n';  // 2
 }
 ```
