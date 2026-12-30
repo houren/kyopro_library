@@ -1,12 +1,198 @@
 # Wavelet Matrix
 
-[一覧](../library/README.md) · [実装](../library/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp)
+[一覧](../library/README.md) · [実装](../library/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp) · [使用例](#使用例)
 
-整数列の任意の区間を Binary Trie として扱う。値が固定なら `wavelet_matrix`、各位置の変更先を事前に列挙できるなら `offline_wavelet_matrix` を使う。
+整数列の区間を Binary Trie として扱う。値を変更しない場合は `wavelet_matrix`、変更先が事前に分かる場合は `offline_wavelet_matrix` を使う。
 
-## 最小例
+以下では **`U` は `unsigned long long`（符号なし 64 ビット整数）**、`T` は入力の整数型、`F` は関数やラムダの型を表す。
 
-リポジトリのルートを include パスに追加する。
+## コンストラクタ
+
+```cpp
+(1) wavelet_matrix<B> wm(const vector<T>& a)
+(2) offline_wavelet_matrix<B> wm(const vector<T>& a, const vector<pair<int, T>>& updates)
+```
+
+長さ $N$ の整数列 `a` から構築する。(2) では `updates` に変更クエリごとの組 `{位置, 変更後の値}` を渡す。登録順は任意で、重複も許す。構築時には変更を適用しない。
+
+**制約**
+
+- ビット数の範囲は $1 \le B \le 64$ で、省略時は 30（`wavelet_matrix<> wm(a);`）。
+- 初期値と変更後の値は $0$ 以上 $2^B$ 未満。
+- 位置は $0$ 以上 $N$ 未満。添字と順位はすべて 0 始まり。
+
+変更クエリの回数を $Q$ とし、 $L = 1 + \log_2(N+Q+1)$ とする。計算量はコールバックの実行時間を除く。
+
+**計算量** (1) $O(BN)$ / (2) $O((N+Q)(B+L))$
+
+## range
+
+```cpp
+view wm.range(int l, int r)
+```
+
+`a[l], ..., a[r-1]` を表す `view` を返す。更新後の値は取得済みの `view` にも反映される。本体の生存中に使う。
+
+**制約** $0 \le l \le r \le N$
+
+**計算量** $O(1)$
+
+## 区間クエリ
+
+以下では `auto t = wm.range(l, r);` とする。`mask` を指定すると、各値に XOR を適用した `y = a[i] ^ mask` に対してクエリを行う。元の配列は変化しない。
+
+### size
+
+```cpp
+long long t.size()
+```
+
+有効な要素数を返す。空区間では 0 である。
+
+**計算量** 静的版 $O(1)$ / 更新版 $O(L)$
+
+### count
+
+```cpp
+long long t.count(U x)
+```
+
+値が `x` に等しい要素の個数を返す。
+
+**計算量** 静的版 $O(B)$ / 更新版 $O(B+L)$
+
+### kth
+
+```cpp
+U t.kth(long long k, U mask = 0)
+```
+
+`y` を昇順に並べたときの `k` 番目の値を返す。重複も数える。`t.kth(0)` は最小値である。
+
+**制約** `0 <= k < t.size()`
+
+**計算量** 静的版 $O(B)$ / 更新版 $O(BL)$
+
+### count_less
+
+```cpp
+long long t.count_less(U x, U mask = 0)
+```
+
+`y < x` を満たす要素の個数を返す。
+
+**計算量** 静的版 $O(B)$ / 更新版 $O(BL)$
+
+### freq
+
+```cpp
+long long t.freq(U lo, U hi, U mask = 0)
+```
+
+`lo <= y < hi` を満たす要素の個数を返す。上限を設けない場合は `t.size() - t.count_less(lo, mask)` を使える。
+
+**制約** `lo <= hi`
+
+**計算量** 静的版 $O(B)$ / 更新版 $O(BL)$
+
+### child
+
+```cpp
+view t.child(int b)
+```
+
+次のビットが `b` の子を返す。子では残りの下位ビットだけを扱う。例えば 3 ビットの値 `5 = 0b101` は `t.child(1)` では `1 = 0b01` になる。
+
+`t.d` は残りのビット数、`[t.l, t.r)` は段 `t.d` での区間である。根は段 `B`、葉は段 0 である。
+
+**制約** `t.d > 0`、`b` は 0 または 1
+
+**計算量** $O(1)$
+
+### descend
+
+```cpp
+U t.descend(F&& f)
+```
+
+各段で `int f(view left, view right)` を呼び、選んだビットを上位から連結した値を返す。左に進むなら 0、右なら 1 を返す。葉では `f` を呼ばず 0 を返す。
+
+**制約** `t.size() > 0`。各段で有効な要素がある子を選ぶこと。
+
+**計算量** 静的版 $O(B)$ / 更新版 $O(B+L)$
+
+更新版で毎段 `size()` を呼ぶ場合は合計 $O(BL)$ となる。
+
+### visit
+
+```cpp
+void t.visit(U lo, U hi, F f, U mask = 0)
+```
+
+`lo <= y < hi` を満たす要素を重複なく部分木に分け、各部分木について `void f(int d, int l, int r)` を呼ぶ。`[l, r)` は段 `d` での区間である。該当する要素がなければ呼ばない。
+
+**制約** `lo <= hi`
+
+**計算量** 静的版 $O(B)$ / 更新版 $O(BL)$
+
+`f` の呼び出しは $O(B)$ 回である。
+
+## 各段へのデータ追加
+
+### for_each_layer
+
+```cpp
+void wm.for_each_layer(F f)
+```
+
+段 `B` から 0 まで順に `void f(int d, const vector<int>& order)` を呼ぶ。
+`order[j]` は段 `d` の位置 `j` に対応する元の添字である。更新版では無効な候補に `-1` が入る。`order` の参照は呼び出し中のみ有効である。
+
+**計算量** 静的版 $O(BN)$ / 更新版 $O(B(N+Q))$
+
+### for_each_point
+
+```cpp
+void wm.for_each_point(int p, F f)
+```
+
+`a[p]` の現在値が各段で占める位置 `j` について `void f(int d, int j)` を呼ぶ。値を変えずに重みだけを更新するときに使える。
+
+**制約** $0 \le p < N$
+
+**計算量** $O(B)$
+
+## 更新版専用の操作
+
+### get
+
+```cpp
+U dyn.get(int p)
+```
+
+`a[p]` の現在値を返す。
+
+**制約** $0 \le p < N$
+
+**計算量** $O(1)$
+
+### set
+
+```cpp
+(1) void dyn.set(int p, U x)
+(2) void dyn.set(int p, U x, F f)
+```
+
+`a[p]` に `x` を代入する。(2) は各段の位置の変化を `void f(int d, int j, bool on)` に通知する。旧位置では `on = false`、新位置では `on = true` である。同じ値を代入した場合は呼ばない。
+
+**制約**
+
+- $0 \le p < N$
+- `x` は `a[p]` の初期値または `{p, x}` として登録した値。
+
+**計算量** $O(BL)$
+
+## 使用例
 
 ```cpp
 #include <bits/stdc++.h>
@@ -20,34 +206,7 @@ int main(){
 }
 ```
 
-## 構築
-
-| 宣言 | 内容 |
-| --- | --- |
-| `wavelet_matrix<B> wm(a)` | 長さ N の整数列から構築 |
-| `offline_wavelet_matrix<B> wm(a, updates)` | 初期値と変更候補の組 `(位置, 値)` から構築。重複可、順序は任意 |
-
-キーは非負の B bit 整数（1 ≤ B ≤ 64、既定 30）。座標圧縮すると元の値の XOR 順は保存されない。
-添字は 0 始まり。空列と空区間も扱える。
-
-## 区間クエリ
-
-`auto t = wm.range(l, r)` で `[l, r)` の view を取得する（0 ≤ l ≤ r ≤ N）。
-`mask` の既定値は 0。比較する値を `y = a[i] ^ mask` とする。
-
-| 操作 | 戻り値・動作 |
-| --- | --- |
-| `t.size()` | 有効な要素数 |
-| `t.count(x)` | 値が x の要素数 |
-| `t.kth(k, mask)` | y の昇順で 0 始まりの k 番目の y。空区間では呼べない |
-| `t.count_less(x, mask)` | y < x の要素数 |
-| `t.freq(lo, hi, mask)` | lo ≤ y < hi の要素数 |
-| `t.visit(lo, hi, f, mask)` | lo ≤ y < hi の部分木ごとに `f(d, l, r)` を呼ぶ |
-| `t.child(b)` | 次のビットが b の子。残りビット数が正で b は 0 または 1 |
-| `t.descend(f)` | 各段で `f(left, right)` が選んだビットを連結し、値を返す |
-
-個数は `long long`、値・値域の端点・マスクは `unsigned long long`。値域は lo ≤ hi とする。
-以下の例は順に同じスコープで使う。
+以下の例は同じスコープで順に実行できる。
 
 ```cpp
 vector<int> a = {5, 2, 5, 1};
@@ -60,21 +219,9 @@ t.count_less(4);         // 1
 t.freq(1, 3, 4);         // 1 <= (a[i] ^ 4) < 3 が 2 個
 ```
 
-各 view は残りビット数 d と段内の半開区間 [l,r) を持つ。
-`child(0)` と `child(1)` で次のビットを指定できる。子の値は残りの下位ビットのみ。
-`size()` は有効要素数。`kth(k,mask)` は XOR 後の値を返す。k は 0 以上 size() 未満。
-view は本体を参照するので本体の生存中に使う。
-更新版では取得済みの view にも変更が反映される。
-
-## descend で探索する
-
-非空の view から始める。左右の子を受け取り、有効な要素がある側を選ぶ。左なら 0、右なら 1 を返す。
-コールバックは上位ビットから順に `t.d` 回呼ばれる。途中の部分木から始めた場合、戻り値は残りの下位ビットのみ。葉からなら 0 を返す。
-
 ### Range kth largest
 
-大きい順に 0 始まりで k 番目を求めるだけなら `t.kth(t.size()-1-k)` でよい。
-同じ探索を自分で書くときは、大きい値が集まる右の子から数える。
+大きい順に k 番目の値は `t.kth(t.size()-1-k)` でも求められる。`descend` では右の子から数える。
 
 ```cpp
 auto kth_largest = [](auto v, long long k){
@@ -90,11 +237,9 @@ assert(kth_largest(t, 0) == 5);
 assert(kth_largest(t, 2) == 2);
 ```
 
-## 段ごとにデータを載せる
+### 値域内の重みの和
 
-同じ上位ビットを持つ要素は各段で連続し、その中では元の添字順を保つ。
-段 B が元の順序、段 0 が葉。`for_each_layer` の order[j] はその段の j 番目の元添字。
-order の参照はコールバック内でのみ有効。
+各段に累積和を載せ、`visit` で得た区間の和を足す。各部分木の中では元の添字順が保たれるが、部分木をまたぐ順序は保証されない。
 
 ```cpp
 vector<long long> w = {3, 7, 4, 2};
@@ -110,14 +255,9 @@ t.visit(2, 6, [&](int d, int l, int r){
 }); // 3+7+4 = 14
 ```
 
-`visit(lo,hi,f,mask=0)` は lo ≤ (a[i] XOR mask) < hi を満たす部分木を重複なく列挙する。
-各部分木の中は添字順だが、複数の部分木をつないでも全体の添字順にはならない。
-和・最小値など、部分木を任意の順で合成できる集計に向く。
-
 ### 重み付き kth
 
-非負整数の重みを出現回数とみなし、小さい順に 0 始まりで k 番目を求める。
-上で構築した累積和 `s` から左の子の重みを引く。この例では 2 が 7 個、5 が 7 個ある。
+非負整数の重みを出現回数とみなし、小さい順に k 番目を求める。左の子の重みの合計を上の累積和から求める。
 
 ```cpp
 auto weighted_kth = [&](auto v, long long k){
@@ -133,32 +273,20 @@ assert(weighted_kth(t, 6) == 2);
 assert(weighted_kth(t, 7) == 5);
 ```
 
-## 更新
-
-| 操作 | 動作 |
-| --- | --- |
-| `wm.for_each_layer(f)` | 段 B から 0 まで `f(d, order)` を呼ぶ |
-| `wm.for_each_point(p, f)` | 元の位置 p に対応する各段の位置 j で `f(d, j)` を呼ぶ |
-| `dyn.get(p)` | 位置 p の現在値を返す（更新版のみ） |
-| `dyn.set(p, x)` | 位置 p を初期値または登録済みの候補 x に変更（更新版のみ） |
-| `dyn.set(p, x, f)` | 各段の旧位置と新位置で `f(d, j, on)` を呼ぶ。同じ値への更新では呼ばない |
-
-重みだけを変更するなら静的版の各段に BIT やセグ木を置き、
-`wm.for_each_point(p, f)` で各段の f(d,j) を呼んで更新する。
-
-キーも変更する場合は各位置で取り得る値を事前に登録する。順序は任意で、初期値にはいつでも戻せる。
-各候補を別の要素として並べ、現在の値だけを有効にする。未登録の値には変更できない。
+### 値の変更
 
 ```cpp
 vector<pair<int,int>> updates = {{1, 6}, {1, 0}};
 offline_wavelet_matrix<3> dyn(a, updates);
+assert(dyn.get(1) == 2);
 dyn.set(1, 6);
 auto q = dyn.range(0, 3);
 assert(q.kth(2) == 6);
 ```
 
-追加データを併用する場合、order[j] が -1 の場所は無効なので単位元を置く。
-下の例では重みの管理に ACL の Fenwick Tree を使う。この例だけファイルの先頭で `#include <atcoder/fenwicktree>` を追加する。
+### 値の変更に合わせて重みを移す
+
+この例のみ ACL の `#include <atcoder/fenwicktree>` を先頭に追加する。無効な候補の重みは 0 とする。
 
 ```cpp
 vector<atcoder::fenwick_tree<long long>> fw(4);
@@ -176,22 +304,3 @@ dyn.range(0, 3).visit(2, 6, [&](int d, int l, int r){
     total += fw[d].sum(l,r);
 }); // 3+4 = 7
 ```
-
-## 計算量
-
-初期値を含む候補の延べ数を M、L = 1 + log₂(M+1) とする。コールバックの実行時間は除く。
-
-| 操作 | 静的版 | 更新版 |
-| --- | --- | --- |
-| 構築 | O(BN) | O(ML + BM) |
-| `range`、`child` | O(1) | O(1) |
-| `descend` | O(B) | O(B + L) |
-| `size`、`count` | O(1)、O(B) | O(L)、O(B + L) |
-| `kth`、`count_less`、`freq`、`visit` | O(B) | O(BL) |
-| `for_each_layer`、`for_each_point` | O(BN)、O(B) | O(BM)、O(B) |
-| `get`、`set` | — | O(1)、O(BL) |
-
-- 各段のビット列は 64 個ずつまとめて管理する。更新版では有効フラグの集計に Fenwick Tree を使う。
-- `visit` は O(B) 個の区間を返す。
-- 更新版の `descend` で毎段 `size()` を呼ぶと、合計 O(BL)。
-- 64 bit で上端 2^64 は表現できない。全域は view 自体を使い、上端のない個数は size() から count_less を引く。

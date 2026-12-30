@@ -5,6 +5,21 @@ using namespace std;
 using U = unsigned long long;
 mt19937_64 rng(42);
 
+template<class T>
+concept encapsulated_matrix =
+    requires(const T& wm, typename T::view v){
+        { wm.range(0,0) } -> same_as<typename T::view>;
+        v.d; v.l; v.r;
+    } &&
+    (!requires(T& wm){ wm.bits; }) &&
+    (!requires(T& wm){ wm.active; }) &&
+    (!requires(T& wm){ wm.build({},{}); }) &&
+    (!requires(typename T::view v){ v.tree; }) &&
+    (!is_aggregate_v<typename T::view>);
+
+static_assert(encapsulated_matrix<wavelet_matrix<>>);
+static_assert(encapsulated_matrix<offline_wavelet_matrix<>>);
+
 U kth_largest(auto t, long long k){
     return t.descend([&](auto left, auto right){
         long long n = right.size();

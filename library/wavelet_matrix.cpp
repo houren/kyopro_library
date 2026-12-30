@@ -1,11 +1,17 @@
 #pragma once
+template<int B> class wavelet_matrix;
+template<int B> class offline_wavelet_matrix;
+
+namespace wavelet_detail {
 // 各段のビット列。更新版では並べ替え後の有効フラグも同じ形式で持つ。
 template<bool mutable_rank>
-struct rank_bits{
+class rank_bits{
     using U = unsigned long long;
     vector<U> bits;
     vector<int> sum;
+public:
     explicit rank_bits(int n): bits(n/64+1), sum(bits.size()+1) {}
+    int get(int p) const { return bits[p/64] >> (p%64) & 1; }
     void mark(int p){ bits[p/64] |= 1ULL << (p%64); }
     void build(){
         for(int i=1; i<(int)sum.size(); ++i){
@@ -31,11 +37,18 @@ struct rank_bits{
 };
 
 template<int B, bool offline>
-struct wavelet_base{
+class wavelet_base{
+    friend class ::wavelet_matrix<B>;
+    friend class ::offline_wavelet_matrix<B>;
+    wavelet_base() = default;
     using U = unsigned long long;
     static_assert(1 <= B && B <= 64);
-    struct view{
+    class view{
+        friend class wavelet_base;
         const wavelet_base* tree;
+        view(const wavelet_base* tree, int d, int l, int r)
+            : tree(tree), d(d), l(l), r(r) {}
+    public:
         int d, l, r; // 残り d bit。対応するデータは段 d の [l,r)。
         long long size() const { return tree->size(l, r, d); }
         view child(int b) const {
@@ -122,6 +135,7 @@ struct wavelet_base{
             dfs(dfs, *this, d == 64 ? 0 : (mask >> d) << d);
         }
     };
+    view root(int l, int r) const { return {this, B, l, r}; }
     vector<rank_bits<false>> bits;
     vector<rank_bits<true>> active;
     int mid[B];
@@ -166,7 +180,7 @@ struct wavelet_base{
         for(int i=B-1; i>=0; --i){
             int pos[] = {0, mid[i]};
             for(int j=0; j<(int)order.size(); ++j){
-                int b = bits[i].bits[j/64] >> (j%64) & 1;
+                int b = bits[i].get(j);
                 tmp[pos[b]++] = order[j];
             }
             order.swap(tmp);
@@ -177,7 +191,7 @@ struct wavelet_base{
     void path(int j, F f) const {
         f(B,j);
         for(int i=B-1; i>=0; --i){
-            int b = bits[i].bits[j/64] >> (j%64) & 1;
+            int b = bits[i].get(j);
             j = map_pos(j,i,b);
             f(i,j);
         }
@@ -193,11 +207,13 @@ struct wavelet_base{
         return r-l;
     }
 };
+} // namespace wavelet_detail
 
 template<int B = 30>
-struct wavelet_matrix : wavelet_base<B,false>{
-    using view = typename wavelet_base<B,false>::view;
+class wavelet_matrix : private wavelet_detail::wavelet_base<B,false>{
     int n;
+public:
+    using view = typename wavelet_detail::wavelet_base<B,false>::view;
     template<class T>
     explicit wavelet_matrix(const vector<T>& a): n(a.size()){
         this->build(vector<unsigned long long>(a.begin(), a.end()), {});
@@ -215,18 +231,19 @@ struct wavelet_matrix : wavelet_base<B,false>{
     }
     view range(int l, int r) const {
         assert(0 <= l && l <= r && r <= n);
-        return {this, B, l, r};
+        return this->root(l,r);
     }
 };
 
 template<int B = 30>
-struct offline_wavelet_matrix : wavelet_base<B,true>{
+class offline_wavelet_matrix : private wavelet_detail::wavelet_base<B,true>{
     using U = unsigned long long;
-    using view = typename wavelet_base<B,true>::view;
     int n;
     vector<int> start, cur;
     vector<U> values;
 
+public:
+    using view = typename wavelet_detail::wavelet_base<B,true>::view;
     // updates は (位置, 変更先) の候補。順序は自由、重複可。
     template<class T>
     offline_wavelet_matrix(const vector<T>& a, const vector<pair<int,T>>& updates)
@@ -253,7 +270,7 @@ struct offline_wavelet_matrix : wavelet_base<B,true>{
     }
     view range(int l, int r) const {
         assert(0 <= l && l <= r && r <= n);
-        return {this, B, start[l], start[r]};
+        return this->root(start[l],start[r]);
     }
     U get(int p) const {
         assert(0 <= p && p < n);
