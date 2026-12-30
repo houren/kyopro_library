@@ -14,4 +14,5 @@
 | `BIT(RAQ).cpp` / `BIT` | [range_add_binary_indexed_tree.cpp](../library/data_structure/range_add_binary_indexed_tree.cpp) | `range_add_binary_indexed_tree<int> fw(n);` |
 | `Segtree.cpp` / `segtree` | `segtree.cpp` | `segtree<int, op, e> seg(n);` |
 | `unionfind.cpp` / `UnionFind` | `union_find.cpp` | `union_find uf(n);` |
-| `LCA.cpp` / `LCA` | `lowest_common_ancestor.cpp` | `lowest_common_ancestor tree(g);` |
+| `LCA.cpp` / `LCA` | [lowest_common_ancestor.cpp](../library/tree/lowest_common_ancestor.cpp) | `lowest_common_ancestor tree(g);` |
+| `euler_tour_tree.cpp` | [euler_tour.cpp](../library/tree/euler_tour.cpp) | `euler_tour tour(g);` |

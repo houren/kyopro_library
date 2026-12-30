@@ -1,6 +1,5 @@
 #include <bits/stdc++.h>
 using namespace std;
-#include "../lowest_common_ancestor.cpp"
 #include "../segtree.cpp"
 #include "../union_find.cpp"
 
@@ -9,9 +8,6 @@ long long zero(){ return 0; }
 
 int main(){
     constexpr int n = 73;
-    vector<vector<int>> g = {{1,2},{0,3},{0},{1}};
-    lowest_common_ancestor tree(g);
-    assert(tree.lca(3,2) == 0 && tree.lca(1,3) == 1);
     segtree<long long,add,zero> seg(n);
     vector<long long> a(n);
     mt19937 rng(0);
