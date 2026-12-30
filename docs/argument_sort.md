@@ -1,6 +1,6 @@
 # 偏角ソート
 
-[一覧](../library/README.md) · [実装](../library/argument_sort.cpp) · [テスト](../test/argument_sort.cpp)
+[一覧](../library/README.md) · [実装](../library/geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp)
 
 ```cpp
 vector<int> argument_sort(const vector<pair<long long, long long>>& points,
@@ -23,7 +23,7 @@ vector<int> argument_sort(const vector<pair<long long, long long>>& points,
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
-#include "library/argument_sort.cpp"
+#include "library/geometry/argument_sort.cpp"
 
 int main(){
     vector<pair<long long, long long>> points = {{1, 0}, {0, -1}, {0, 0}, {0, 1}};

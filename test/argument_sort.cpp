@@ -1,6 +1,6 @@
 #include <bits/stdc++.h>
 using namespace std;
-#include "library/argument_sort.cpp"
+#include "library/geometry/argument_sort.cpp"
 
 int main(){
     assert(argument_sort({}).empty());

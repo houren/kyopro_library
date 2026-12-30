@@ -1,6 +1,6 @@
 #include <bits/stdc++.h>
 using namespace std;
-#include "library/wavelet_matrix.cpp"
+#include "library/data_structure/wavelet_matrix.cpp"
 
 using U = unsigned long long;
 mt19937_64 rng(42);

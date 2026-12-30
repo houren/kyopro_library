@@ -69,6 +69,6 @@
 
 - 新機能・修正には test/*.cpp を追加または更新する。空区間、最小・最大値、内部ブロックの境目など、仕様に応じた境界値を固定ケースで検証する。固定 seed の愚直解比較も併用し、不具合には回帰テストを残す。
 - 開発中は python3 tools/verify.py 名前 で絞り込み、完了前に python3 tools/verify.py --sanitize を実行する。通常 include と展開後の両方を確認する。展開規則の変更時は tools/test_expand.py も更新する。
-- `library/<名前>.cpp` ごとに `docs/<名前>.md` を用意し、`library/README.md` からリファレンス・実装・テストにリンクする。
+- `library/<分野>/<名前>.cpp` ごとに `docs/<名前>.md` を用意し、`library/README.md` からリファレンス・実装・テストにリンクする。
 - リファレンスは AtCoder Library に倣い、各操作を型・既定値付きのシグネチャ、動作、制約、計算量の順で記す。型の略記は冒頭で説明する。API の変更時は使用例も検証する。
 - リポジトリ外のファイルは変更しない。

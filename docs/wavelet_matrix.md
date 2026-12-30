@@ -1,6 +1,6 @@
 # Wavelet Matrix
 
-[一覧](../library/README.md) · [実装](../library/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp) · [使用例](#使用例)
+[一覧](../library/README.md) · [実装](../library/data_structure/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp) · [使用例](#使用例)
 
 整数列の区間を Binary Trie として扱う。値を変更しない場合は `wavelet_matrix`、変更先が事前に分かる場合は `offline_wavelet_matrix` を使う。
 
@@ -204,7 +204,7 @@ U dyn.get(int p)
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
-#include "library/wavelet_matrix.cpp"
+#include "library/data_structure/wavelet_matrix.cpp"
 
 int main(){
     vector<int> a = {5, 2, 5, 1};

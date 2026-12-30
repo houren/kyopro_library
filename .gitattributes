@@ -1,4 +1,4 @@
 .githooks/* text eol=lf
 *.py text eol=lf
-library/*.cpp whitespace=cr-at-eol
+library/**/*.cpp whitespace=cr-at-eol
 legacy/*.cpp whitespace=cr-at-eol

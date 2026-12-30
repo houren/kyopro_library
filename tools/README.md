@@ -4,7 +4,7 @@ Python 3.9 以上を使用。以下のコマンドはリポジトリのルート
 
 ## 提出用に展開する
 
-`main.cpp` に `#include "library/ファイル名.cpp"` と書き、次を実行する。
+`main.cpp` に `#include "library/geometry/argument_sort.cpp"` と書き、次を実行する。
 
 ```sh
 python3 tools/expand.py main.cpp -o combined.cpp
