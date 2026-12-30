@@ -10,8 +10,8 @@
 
 | 以前のファイルと型 | 現在のファイル | 使用例 |
 | --- | --- | --- |
-| `BIT.cpp` / `BIT` | `binary_indexed_tree.cpp` | `binary_indexed_tree<int> fw(n);` |
-| `BIT(RAQ).cpp` / `BIT` | `range_add_binary_indexed_tree.cpp` | `range_add_binary_indexed_tree<int> fw(n);` |
+| `BIT.cpp` / `BIT` | [binary_indexed_tree.cpp](../library/data_structure/binary_indexed_tree.cpp) | `binary_indexed_tree<int> fw(n);` |
+| `BIT(RAQ).cpp` / `BIT` | [range_add_binary_indexed_tree.cpp](../library/data_structure/range_add_binary_indexed_tree.cpp) | `range_add_binary_indexed_tree<int> fw(n);` |
 | `Segtree.cpp` / `segtree` | `segtree.cpp` | `segtree<int, op, e> seg(n);` |
 | `unionfind.cpp` / `UnionFind` | `union_find.cpp` | `union_find uf(n);` |
 | `LCA.cpp` / `LCA` | `lowest_common_ancestor.cpp` | `lowest_common_ancestor tree(g);` |
