@@ -12,6 +12,13 @@ fps naive(const fps& a, const fps& b, int n){
 }
 
 int main(){
+    assert(fps{}.taylor_shift(2).empty());
+    assert(fps({1,2,3}).taylor_shift(2) == fps({17,14,3}));
+    assert(fps({1,2,0}).taylor_shift(-1) == fps({-1,2,0}));
+    assert(interpolate({}, {}).empty());
+    assert(interpolate({0}, {7}) == fps{7});
+    assert(interpolate({1,3,5}, {6,34,86}) == fps({1,2,3}));
+    assert(interpolate({2,0,-1}, {5,5,5}) == fps({5,0,0}));
     assert(fps{}.pre(3) == fps(3));
     assert(fps{}.inv().empty() && fps{}.log().empty() && fps{}.exp().empty());
     assert(fps{}.exp(3) == fps({1,0,0}));
@@ -28,6 +35,24 @@ int main(){
     auto [q,r] = fps({1,2,1,0}).divmod({1,1,0});
     assert(q == fps({1,1}) && r.empty());
     mt19937 rng(145);
+    for(int n : {1,2,3,7,8,9,39,40,41,63,64,65,127,128,129,513}){
+        fps f(n), x(n), y(n);
+        for(auto& v : f) v = rng();
+        for(int i = 0; i < n; ++i) x[i] = i*i;
+        shuffle(x.begin(), x.end(), rng);
+        for(int i = 0; i < n; ++i)
+            for(int j = n-1; j >= 0; --j) y[i] = y[i] * x[i] + f[j];
+        assert(interpolate(x,y) == f);
+        assert(interpolate(x,fps(n)) == fps(n));
+        mint c = rng();
+        fps shifted(n);
+        for(int i = n-1; i >= 0; --i){
+            for(int j = n-1; j > 0; --j) shifted[j] = shifted[j]*c + shifted[j-1];
+            shifted[0] = shifted[0]*c + f[i];
+        }
+        assert(f.taylor_shift(c) == shifted);
+        assert(shifted.taylor_shift(-c) == f && f.taylor_shift(0) == f);
+    }
     for(int n : {1,2,3,7,8,9,31,40,41,63,64,65,127,128,129,257,512,513}){
         for(int rep = 0; rep < 4; ++rep){
             fps f(n + rep), g(n / 2 + 1);

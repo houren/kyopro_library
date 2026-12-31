@@ -8,6 +8,8 @@ auto a = f.inv(4);               // 1, -2, 1, 4
 auto b = fps{0, 1}.exp(3);       // 1, 1, 1/2
 auto [q, r] = f.divmod({1, 1});  // q = -1 + 3x, r = 2
 auto y = f.eval({0, 1, 1});      // 1, 6, 6
+auto g = f.taylor_shift(2);      // 17, 14, 3
+auto h = interpolate({1, 3, 5}, {6, 34, 86});  // 1, 2, 3
 ```
 
 `fps` は `formal_power_series`、`mint` は `fps::mint`（法 998244353）。`vector<mint>` を継承し、添字 i に i 次の係数を置く。空列も零多項式を表す。通常の演算では末尾の 0 を残す。
@@ -73,6 +75,17 @@ pair<fps, fps> divmod(fps divisor) const
 - 除数は非零。両方の項数の最大値 N は 2^22 以下。
 - 時間 O(N log N)、追加領域 O(N)。
 
+## Taylor Shift
+
+```cpp
+fps taylor_shift(mint c) const
+```
+
+f(x+c) の係数を元と同じ長さで返す。空列なら空列。c = 1 なら k 次の係数は i ≥ k にわたる `f[i] * C(i,k)` の総和になる。
+
+- 項数 n ≤ 2^22。
+- 時間 O(n log n)、追加領域 O(n)。階乗と逆階乗で二項係数を分解し、畳み込みを 1 回行う。
+
 ## 多点評価
 
 ```cpp
@@ -83,6 +96,19 @@ vector<mint> eval(const vector<mint>& points) const
 
 - 入力は 2^22 項以下、点数は 2^22 未満。
 - 項数と点数の和を N として時間 O(N log² N)、追加領域 O(N log N)。
+
+## 任意点の多項式補間
+
+```cpp
+fps interpolate(const vector<mint>& x, const vector<mint>& y)
+```
+
+全 i で f(x[i]) = y[i] を満たす次数 n 未満の多項式を、末尾の 0 を含む n 項で返す。空列同士なら空列。係数列 f の長さが n なら `interpolate(x, f.eval(x)) == f`。
+
+- n = x.size() = y.size() < 2^22。x の要素は法 998244353 で相異なること。
+- 時間 O(n log² n)、追加領域 O(n log n)。
+
+各点の一次式の積を P とする。P の導関数を多点評価し、各葉に y[i] / P'(x[i]) を置く。分割統治で左右の値にそれぞれ反対側の部分木の積を掛けて足すと、根で補間多項式が得られる。
 
 ## 参考
 

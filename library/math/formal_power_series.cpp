@@ -83,6 +83,30 @@ public:
     friend formal_power_series operator*(mint c, formal_power_series a){ return move(a) * c; }
     friend formal_power_series operator/(formal_power_series a, mint c){ return move(a) * c.inv(); }
 
+    formal_power_series taylor_shift(mint c) const {
+        assert(size() <= (1 << 22));
+        if(size() <= 1 || c == 0) return *this;
+        int n = size();
+        formal_power_series a(n), b(n);
+        mint fact = 1;
+        // i! f[i] を反転し、c^j / j! との畳み込みで二項係数の和を得る。
+        for(int i = 0; i < n; ++i){
+            a[n-1-i] = (*this)[i] * fact;
+            if(i + 1 < n) fact *= i + 1;
+        }
+        vector<mint> inv_fact(n);
+        inv_fact[n-1] = fact.inv();
+        for(int i = n-1; i > 0; --i) inv_fact[i-1] = inv_fact[i] * i;
+        mint power = 1;
+        for(int i = 0; i < n; ++i){
+            b[i] = power * inv_fact[i];
+            power *= c;
+        }
+        auto product = move(a) * move(b);
+        for(int i = 0; i < n; ++i) inv_fact[i] *= product[n-1-i];
+        return inv_fact;
+    }
+
     formal_power_series diff() const {
         if(empty()) return {};
         formal_power_series result(size() - 1);
@@ -196,13 +220,17 @@ public:
         return {move(quotient), move(remainder)};
     }
 
-    vector<mint> eval(const vector<mint>& points) const {
-        assert(size() <= (1 << 22) && points.size() < (1 << 22));
-        if(points.empty()) return {};
+private:
+    static vector<formal_power_series> product_tree(const vector<mint>& points){
         int n = points.size();
         vector<formal_power_series> tree(2 * n);
         for(int i = 0; i < n; ++i) tree[n + i] = {-points[i], 1};
         for(int i = n - 1; i > 0; --i) tree[i] = tree[2 * i] * tree[2 * i + 1];
+        return tree;
+    }
+
+    vector<mint> eval_tree(vector<formal_power_series> tree) const {
+        int n = tree.size() / 2;
         tree[1] = divmod(move(tree[1])).second;
         for(int i = 2; i < 2 * n; ++i)
             tree[i] = tree[i / 2].divmod(move(tree[i])).second;
@@ -211,6 +239,34 @@ public:
             if(!tree[n + i].empty()) result[i] = tree[n + i][0];
         return result;
     }
+
+    friend formal_power_series interpolate(const vector<mint>& x, const vector<mint>& y);
+
+public:
+    vector<mint> eval(const vector<mint>& points) const {
+        assert(size() <= (1 << 22) && points.size() < (1 << 22));
+        if(points.empty()) return {};
+        return eval_tree(product_tree(points));
+    }
 };
 
 using fps = formal_power_series;
+
+fps interpolate(const vector<fps::mint>& x, const vector<fps::mint>& y){
+    assert(x.size() == y.size() && x.size() < (1 << 22));
+    if(x.empty()) return {};
+    int n = x.size();
+    auto tree = fps::product_tree(x);
+    // P = ∏(X-x[i])。各葉の重み y[i]/P'(x[i]) に兄弟側の積を掛けて併合する。
+    auto derivative = tree[1].diff().eval_tree(tree);
+    auto build = [&](auto&& self, int i) -> fps {
+        if(i >= n){
+            assert(derivative[i-n] != 0);
+            return {y[i-n] / derivative[i-n]};
+        }
+        auto left = self(self, 2*i);
+        auto right = self(self, 2*i+1);
+        return move(left) * move(tree[2*i+1]) + move(right) * move(tree[2*i]);
+    };
+    return build(build, 1);
+}
