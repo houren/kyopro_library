@@ -5,6 +5,7 @@
 | 数学 | [Montgomery Modint](../docs/montgomery_modint.md) | 奇数を法とする四則演算と累乗 | [実装](math/montgomery_modint.cpp) · [テスト](../test/montgomery_modint.cpp) |
 | 数学 | [数論変換（NTT）](../docs/number_theoretic_transform.md) | 法 998244353 の畳み込みと順逆変換 | [実装](math/number_theoretic_transform.cpp) · [テスト](../test/number_theoretic_transform.cpp) |
 | 数学 | [形式的冪級数（FPS）](../docs/formal_power_series.md) | 逆数、対数、指数、累乗、多項式除算、多点評価 | [実装](math/formal_power_series.cpp) · [テスト](../test/formal_power_series.cpp) |
+| 数学 | [Bostan–Mori 法](../docs/bostan_mori.md) | 有理式の第 k 係数、線形漸化式の第 k 項 | [実装](math/bostan_mori.cpp) · [テスト](../test/bostan_mori.cpp) |
 | 幾何 | [偏角ソート](../docs/argument_sort.md) | 整数座標の点を中心まわりの偏角順に並べる | [実装](geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp) |
 | データ構造 | [Binary Indexed Tree](../docs/binary_indexed_tree.md) | 線形構築、一点加算、区間和、累積和の下限探索 | [実装](data_structure/binary_indexed_tree.cpp) · [テスト](../test/binary_indexed_tree.cpp) |
 | データ構造 | [区間加算 Binary Indexed Tree](../docs/range_add_binary_indexed_tree.md) | 線形構築、区間加算、区間和 | [実装](data_structure/range_add_binary_indexed_tree.cpp) · [テスト](../test/range_add_binary_indexed_tree.cpp) |
@@ -25,6 +26,7 @@
 | FPS の対数 | [Log Of Formal Power Series](../verify/yosupo/log_of_formal_power_series.cpp) |
 | 多点評価 | [Multipoint Evaluation](../verify/yosupo/multipoint_evaluation.cpp) |
 | FPS の累乗 | [Pow Of Formal Power Series](../verify/yosupo/pow_of_formal_power_series.cpp) |
+| 線形漸化式の第 k 項 | [Kth Term of Linearly Recurrent Sequence](../verify/yosupo/kth_term_of_linearly_recurrent_sequence.cpp) |
 | 偏角ソート | [Sort Points by Argument](../verify/yosupo/sort_points_by_argument.cpp) |
 | BIT の一点加算と区間和 | [Point Add Range Sum](../verify/yosupo/point_add_range_sum.cpp) |
 | BIT の累積和の下限探索 | [Predecessor Problem](../verify/yosupo/predecessor_problem.cpp) |
