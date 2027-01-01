@@ -25,6 +25,7 @@
 | データ構造 | [Union-Find](../docs/union_find.md) | 連結成分数と併合の成否を管理 | [実装](data_structure/union_find.cpp) · [テスト](../test/union_find.cpp) |
 | データ構造 | [成分集約付き Union-Find](../docs/union_find_monoid.md) | 成分の併合と値の合成 | [実装](data_structure/union_find_monoid.cpp) · [テスト](../test/union_find_monoid.cpp) |
 | アルゴリズム | [Mo のアルゴリズム](../docs/mo.md) | 静的区間クエリを端点の追加・削除で処理 | [実装](algorithm/mo.cpp) · [テスト](../test/mo.cpp) |
+| 文字列 | [F₂ 上の Rolling Hash](../docs/rolling_hash_f2.md) | 区間のハッシュと要素ごとの XOR の合成 | [実装](string/rolling_hash_f2.cpp) · [テスト](../test/rolling_hash_f2.cpp) |
 | グラフ | [オフライン動的連結性](../docs/offline_dynamic_connectivity.md) | 無向辺の追加・削除と連結成分の集約 | [実装](graph/offline_dynamic_connectivity.cpp) · [テスト](../test/offline_dynamic_connectivity.cpp) |
 | 木 | [Cartesian Tree](../docs/cartesian_tree.md) | 区間の最小値で左右に分割した木の構築 | [実装](tree/cartesian_tree.cpp) · [テスト](../test/cartesian_tree.cpp) |
 | 木 | [全方位木 DP](../docs/rerooting.md) | 隣接順を保って各頂点を根とする DP を計算 | [実装](tree/rerooting.cpp) · [テスト](../test/rerooting.cpp) |
