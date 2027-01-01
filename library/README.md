@@ -26,6 +26,7 @@
 | データ構造 | [成分集約付き Union-Find](../docs/union_find_monoid.md) | 成分の併合と値の合成 | [実装](data_structure/union_find_monoid.cpp) · [テスト](../test/union_find_monoid.cpp) |
 | アルゴリズム | [Mo のアルゴリズム](../docs/mo.md) | 静的区間クエリを端点の追加・削除で処理 | [実装](algorithm/mo.cpp) · [テスト](../test/mo.cpp) |
 | 文字列 | [F₂ 上の Rolling Hash](../docs/rolling_hash_f2.md) | 区間のハッシュと要素ごとの XOR の合成 | [実装](string/rolling_hash_f2.cpp) · [テスト](../test/rolling_hash_f2.cpp) |
+| グラフ | [Dijkstra 法](../docs/dijkstra.md) | 非負重みの単一始点最短路と経路・辺番号の復元 | [実装](graph/dijkstra.cpp) · [テスト](../test/dijkstra.cpp) |
 | グラフ | [最大流](../docs/max_flow.md) | Dinic 法、FIFO Push–Relabel 法と自動切り替えによる最大流と最小カット | [実装](graph/max_flow.cpp) · [テスト](../test/max_flow.cpp) |
 | グラフ | [下限制約付きフロー](../docs/lower_bound_flow.md) | 需要・供給を満たす実行可能流と追加の最大流 | [実装](graph/lower_bound_flow.cpp) · [テスト](../test/lower_bound_flow.cpp) |
 | グラフ | [最小費用循環流](../docs/min_cost_circulation.md) | 上限付き最小費用最大流、下限・負費用・需要と供給に対応 | [実装](graph/min_cost_circulation.cpp) · [テスト](../test/min_cost_circulation.cpp) |
@@ -48,6 +49,7 @@
 | 対象 | 検証コード |
 | --- | --- |
 | NTT の畳み込み | [Convolution Mod](../verify/yosupo/convolution_mod.cpp) |
+| Dijkstra 法 | [Shortest Path](../verify/yosupo/shortest_path.cpp) |
 | 多項式除算 | [Division Of Polynomials](../verify/yosupo/division_of_polynomials.cpp) |
 | FPS の指数 | [Exp Of Formal Power Series](../verify/yosupo/exp_of_formal_power_series.cpp) |
 | FPS の逆数 | [Inv Of Formal Power Series](../verify/yosupo/inv_of_formal_power_series.cpp) |
