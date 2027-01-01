@@ -32,26 +32,72 @@ int main() {
             best = min(best, sum);
         }
         int limit = rng() % 15;
-        int first = net.flow(0, n - 1, limit);
-        int rest = net.flow(0, n - 1);
-        assert(first == min(limit, best) && first + rest == best);
-        auto cut = net.min_cut(0);
-        assert(cut[0] && !cut[n - 1]);
-        auto flows = net.edges();
-        vector<int> balance(n);
-        int sum = 0;
-        for (int i = 0; i < m; ++i) {
-            auto [u, v, cap] = es[i];
-            if (cut[u] && !cut[v]) sum += cap;
-            assert(0 <= flows[i] && flows[i] <= cap);
-            balance[u] -= flows[i];
-            balance[v] += flows[i];
+        auto verify = [&](const max_flow<int>& graph, int value) {
+            vector<int> balance(n);
+            auto flows = graph.edges();
+            for (int i = 0; i < m; ++i) {
+                auto [u, v, cap] = es[i];
+                assert(0 <= flows[i] && flows[i] <= cap);
+                balance[u] -= flows[i];
+                balance[v] += flows[i];
+            }
+            assert(balance.front() == -value && balance.back() == value);
+            for (int i = 1; i < n - 1; ++i) assert(balance[i] == 0);
+        };
+        for (int mode = 0; mode < 4; ++mode) {
+            auto graph = net;
+            int first = mode & 1 ? graph.push_relabel(0, n - 1, limit) : graph.flow(0, n - 1, limit);
+            assert(first == min(limit, best));
+            verify(graph, first);
+            int rest = mode & 2 ? graph.push_relabel(0, n - 1) : graph.flow(0, n - 1);
+            assert(first + rest == best);
+            verify(graph, best);
+            auto cut = graph.min_cut(0);
+            assert(cut[0] && !cut[n - 1]);
+            int sum = 0;
+            for (auto [u, v, cap] : es) if (cut[u] && !cut[v]) sum += cap;
+            assert(sum == best);
         }
-        assert(sum == best && balance.front() == -best && balance.back() == best);
-        for (int i = 1; i < n - 1; ++i) assert(balance[i] == 0);
+    }
+    max_flow<> net(4);
+    net.add_edge(0, 1, 8);
+    net.add_edge(1, 3, 5);
+    net.add_edge(0, 2, 4);
+    net.add_edge(2, 3, 4);
+    auto first = net.push_relabel(0, 3, 6);
+    auto rest = net.flow(0, 3);
+    assert(first == 6 && rest == 3);
+    net.add_edge(1, 3, 7);
+    auto extra = net.push_relabel(0, 3);
+    assert(extra == 3);
+
+    max_flow<unsigned long long> full(3);
+    for (int i = 0; i < 2; ++i) {
+        full.add_edge(0, 1, ULLONG_MAX);
+        full.add_edge(1, 2, ULLONG_MAX);
+    }
+    auto p = full.push_relabel(0, 2);
+    auto q = full.flow(0, 2);
+    assert(p == ULLONG_MAX && q == ULLONG_MAX);
+
+    for (bool reverse : {false, true}) {
+        max_flow<int> common(1003);
+        auto add = [&](int u, int v, int c) {
+            if (reverse) common.add_edge(1002 - v, 1002 - u, c);
+            else common.add_edge(u, v, c);
+        };
+        for (int i = 0; i < 501; ++i) add(i, i + 1, 1000);
+        for (int i = 502; i < 1002; ++i) {
+            add(501, i, 1);
+            add(i, 1002, 1);
+        }
+        auto copy = common;
+        int a = common.flow(0, 1002), b = copy.push_relabel(0, 1002);
+        assert(a == 500 && b == 500);
     }
     max_flow<int> chain(200000);
-    for (int i = 1; i < 200000; ++i) chain.add_edge(i - 1, i, 1);
-    int res = chain.flow(0, 199999);
-    assert(res == 1);
+    for (int i = 1; i < 200000; ++i) chain.add_edge(i - 1, i, 2);
+    int res = chain.flow(0, 199999, 1);
+    int more = chain.push_relabel(0, 199999);
+    assert(res == 1 && more == 1);
 }
