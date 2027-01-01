@@ -44,7 +44,48 @@ struct cost_scaling {
         excess[u] -= d;
         excess[a.to] += d;
     }
-    integer solve(const instance& input) {
+    vector<int> dist;
+    vector<vector<int>> bucket;
+
+    // 不足頂点までの距離を ε 単位で測る。全余剰頂点が確定するか n で打ち切る。
+    void global_relabel(int remaining) {
+        dist.assign(n, n);
+        bucket.resize(n);
+        for (auto& b : bucket) b.clear();
+        for (int v = 0; v < n; ++v) if (excess[v] < 0) {
+            bucket[0].push_back(v);
+            dist[v] = 0;
+        }
+        int limit = n;
+        for (int d = 0; d < limit; ++d) {
+            auto& b = bucket[d];
+            while (!b.empty()) {
+                int v = b.back();
+                b.pop_back();
+                if (dist[v] != d) continue;
+                if (excess[v] > 0 && --remaining == 0) {
+                    limit = d;
+                    break;
+                }
+                for (const auto& rev : g[v]) {
+                    int u = rev.to;
+                    if (dist[u] <= d) continue;
+                    const auto& a = g[u][rev.rev];
+                    if (!a.cap) continue;
+                    integer c = reduced(u, a);
+                    // 既に負なら 0。そうでなければ厳密に負にする最小ステップ数。
+                    integer nd = d + (c < 0 ? 0 : c / eps + 1);
+                    if (nd >= dist[u]) continue;
+                    dist[u] = int(nd);
+                    bucket[nd].push_back(u);
+                }
+            }
+        }
+        for (int u = 0; u < n; ++u) price[u] -= eps * min(dist[u], limit);
+        fill(cur.begin(), cur.end(), 0);
+    }
+
+    integer solve(const instance& input, bool global) {
         do {
             eps = (eps + 3) / 4;
             for (int u = 0; u < n; ++u)
@@ -52,9 +93,14 @@ struct cost_scaling {
                     if (a.cap && reduced(u, a) < 0) push(u, a, a.cap);
 
             queue<int> active;
+            int relabels = 0;
             fill(cur.begin(), cur.end(), 0);
             for (int u = 0; u < n; ++u) if (excess[u] > 0) active.push(u);
             while (!active.empty()) {
+                if (global && relabels >= n) {
+                    global_relabel(int(active.size()));
+                    relabels = 0;
+                }
                 int u = active.front();
                 active.pop();
                 int& i = cur[u];
@@ -64,6 +110,7 @@ struct cost_scaling {
                         for (auto& a : g[u]) if (a.cap) best = min(best, reduced(u, a));
                         assert(best != LLONG_MAX && best >= 0);
                         price[u] -= best + eps;
+                        ++relabels;
                         // 価格更新で走査済みの辺も使えるようになる。
                         i = 0;
                     }
@@ -141,11 +188,11 @@ instance generate(string name, unsigned seed) {
 }
 
 using timer = chrono::steady_clock;
-void run(const instance& x, bool acl) {
+void run(const instance& x, string_view solver) {
     vector<integer> flow;
     integer cost;
     auto start = timer::now(), done = start;
-    if (acl) {
+    if (solver == "acl") {
         atcoder::mcf_graph<integer, integer> g(x.n);
         for (auto [u, v, cap, c] : x.edges) g.add_edge(u, v, cap, c);
         auto [sent, value] = g.flow(0, x.n - 1, x.demand);
@@ -155,7 +202,7 @@ void run(const instance& x, bool acl) {
         for (auto e : g.edges()) flow.push_back(e.flow);
     } else {
         cost_scaling g(x);
-        cost = g.solve(x);
+        cost = g.solve(x, solver == "global");
         done = timer::now();
         for (int u = 0; u < x.n; ++u)
             for (auto& a : g.g[u])
@@ -183,6 +230,17 @@ void run(const instance& x, bool acl) {
 
 // 少数の辺に 0〜2 を流す全パターンと比較する。直接辺で実行可能性を保証する。
 void check_small() {
+    // 頂点 0,1 の余剰を 3,4 の不足に送る。5 は孤立し、6 は打ち切り距離より遠い。
+    instance probe{7, 0, {{0, 2, 1, 1}, {2, 3, 1, 0}, {1, 4, 1, 0}, {6, 3, 1, 9}}};
+    cost_scaling g(probe);
+    g.eps = 8;
+    g.price[2] = -1;
+    g.price[0] = -1;
+    g.excess = {1, 1, 0, -1, -1, 0, 0};
+    g.global_relabel(2);
+    if (g.price != vector<integer>{-17, -8, -1, 0, 0, -16, -16})
+        throw runtime_error("bad global relabel");
+
     mt19937 rng(391);
     for (int rep = 0; rep < 1000; ++rep) {
         int n = 2 + rng() % 5;
@@ -211,7 +269,8 @@ void check_small() {
             }
         };
         search(search, 0, 0);
-        if (cost_scaling(x).solve(x) != best) throw runtime_error("small case mismatch");
+        for (bool global : {false, true})
+            if (cost_scaling(x).solve(x, global) != best) throw runtime_error("small case mismatch");
     }
 }
 
@@ -221,6 +280,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc != 4) return 1;
-    if (string_view(argv[3]) != "acl" && string_view(argv[3]) != "scaling") return 1;
-    run(generate(argv[1], stoul(argv[2])), string_view(argv[3]) == "acl");
+    string_view solver = argv[3];
+    if (solver != "acl" && solver != "scaling" && solver != "global") return 1;
+    run(generate(argv[1], stoul(argv[2])), solver);
 }

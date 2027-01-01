@@ -26,12 +26,14 @@ def main():
         subprocess.run(["g++", "-std=c++23", "-O2", "-Wall", "-Wextra", "-I", args.acl,
                         ROOT / "tools/bench_mcf.cpp", "-o", binary], check=True)
         subprocess.run([binary, "check"], check=True, timeout=30)
-        print("case n m demand cost acl_ms[min,max] scaling_ms[min,max]", flush=True)
+        print("case n m demand cost acl_ms[min,max] scaling_ms[min,max] global_ms[min,max]", flush=True)
         for case in args.cases:
             expected = None
-            samples = {"acl": [], "scaling": []}
+            samples = {"acl": [], "scaling": [], "global": []}
+            solvers = list(samples)
             for i in range(args.repeat):
-                for solver in list(samples)[::(-1 if i % 2 else 1)]:
+                offset = i % len(solvers)
+                for solver in solvers[offset:] + solvers[:offset]:
                     result = subprocess.check_output(
                         [binary, case, str(args.seed), solver], text=True, timeout=60)
                     *fields, ms = result.split()
