@@ -8,6 +8,7 @@
 | 数学 | [Berlekamp–Massey 法](../docs/berlekamp_massey.md) | 最短の線形漸化式の復元、第 k 項の推定（BMBM） | [実装](math/berlekamp_massey.cpp) · [テスト](../test/berlekamp_massey.cpp) |
 | 数学 | [Bostan–Mori 法](../docs/bostan_mori.md) | 有理式の第 k 係数、線形漸化式の第 k 項 | [実装](math/bostan_mori.cpp) · [テスト](../test/bostan_mori.cpp) |
 | 数学 | [行列積](../docs/matrix_mul.md) | 長方形行列の積 | [実装](math/matrix_mul.cpp) · [テスト](../test/matrix_mul.cpp) |
+| 数学 | [組合せと順列](../docs/combination.md) | 階乗と逆階乗を前計算して組合せ・順列を取得 | [実装](math/combination.cpp) · [テスト](../test/combination.cpp) |
 | 幾何 | [偏角ソート](../docs/argument_sort.md) | 整数座標の点を中心まわりの偏角順に並べる | [実装](geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp) |
 | データ構造 | [Binary Indexed Tree](../docs/binary_indexed_tree.md) | 線形構築、一点加算、区間和、累積和の下限探索 | [実装](data_structure/binary_indexed_tree.cpp) · [テスト](../test/binary_indexed_tree.cpp) |
 | データ構造 | [区間加算 Binary Indexed Tree](../docs/range_add_binary_indexed_tree.md) | 線形構築、区間加算、区間和 | [実装](data_structure/range_add_binary_indexed_tree.cpp) · [テスト](../test/range_add_binary_indexed_tree.cpp) |
