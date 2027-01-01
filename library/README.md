@@ -10,6 +10,7 @@
 | 数学 | [行列積](../docs/matrix_mul.md) | 長方形行列の積 | [実装](math/matrix_mul.cpp) · [テスト](../test/matrix_mul.cpp) |
 | 数学 | [組合せと順列](../docs/combination.md) | 階乗と逆階乗を前計算して組合せ・順列を取得 | [実装](math/combination.cpp) · [テスト](../test/combination.cpp) |
 | 数学 | [Stern–Brocot 木](../docs/stern_brocot_tree.md) | 正の有理数の経路・祖先・最近共通祖先 | [実装](math/stern_brocot_tree.cpp) · [テスト](../test/stern_brocot_tree.cpp) |
+| 数学 | [法 2^61−1 の演算](../docs/mod_2_61_minus_1.md) | 64 ビット整数の剰余と積 | [実装](math/mod_2_61_minus_1.cpp) · [テスト](../test/mod_2_61_minus_1.cpp) |
 | 幾何 | [偏角ソート](../docs/argument_sort.md) | 整数座標の点を中心まわりの偏角順に並べる | [実装](geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp) |
 | データ構造 | [Binary Indexed Tree](../docs/binary_indexed_tree.md) | 線形構築、一点加算、区間和、累積和の下限探索 | [実装](data_structure/binary_indexed_tree.cpp) · [テスト](../test/binary_indexed_tree.cpp) |
 | データ構造 | [区間加算 Binary Indexed Tree](../docs/range_add_binary_indexed_tree.md) | 線形構築、区間加算、区間和 | [実装](data_structure/range_add_binary_indexed_tree.cpp) · [テスト](../test/range_add_binary_indexed_tree.cpp) |
