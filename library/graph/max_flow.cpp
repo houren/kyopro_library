@@ -34,9 +34,9 @@ private:
         Cap limit, sent;
     };
 
-    template<bool backward>
+    template<bool backward, bool hybrid>
     Cap block(int start, int goal, Cap limit, vector<int>& level,
-              vector<int>& next, vector<frame>& path) {
+              vector<int>& next, vector<frame>& path, size_t& updates) {
         fill(next.begin(), next.end(), 0);
         path.push_back({start, limit, 0});
         while (true) {
@@ -64,6 +64,7 @@ private:
             auto& parent = path.back();
             int& j = next[parent.v];
             if (sent) {
+                if constexpr (hybrid) ++updates;
                 auto& a = adj[parent.v][j];
                 auto& rev = adj[v][a.rev];
                 (backward ? rev : a).cap -= sent;
@@ -72,6 +73,37 @@ private:
             }
             if (parent.sent < parent.limit) ++j;
         }
+    }
+
+    template<bool hybrid>
+    Cap dinic(int s, int t, Cap limit) {
+        check(s);
+        check(t);
+        assert(s != t && limit >= 0);
+        Cap total = 0;
+        vector<int> level(adj.size()), next(adj.size()), q;
+        vector<frame> path;
+        int phases = 0;
+        bool use_fifo = false;
+        while (total < limit) {
+            bfs(s, t, level, q);
+            if (level[t] < 0) break;
+            if (use_fifo) return total + push_relabel(s, t, limit - total);
+            size_t updates = 0, distance = level[t];
+            path.reserve(size_t(level[t]) + 1);
+            // 通常は終点から逆向きに探索し、始点側の分岐が少ないときは順方向にする。
+            if (adj[s].size() * 2 < adj[t].size())
+                total += block<false, hybrid>(s, t, limit - total, level, next, path, updates);
+            else
+                total += block<true, hybrid>(t, s, limit - total, level, next, path, updates);
+            if constexpr (hybrid) {
+                ++phases;
+                // 1 本の長い増加路だけでは切り替えず、辺の反復更新や分岐の多さを見る。
+                use_fifo = updates > pos.size() ||
+                           (phases >= 4 && updates > adj.size() / 8 + 4 * distance);
+            }
+        }
+        return total;
     }
 
 public:
@@ -92,23 +124,12 @@ public:
     }
 
     Cap flow(int s, int t, Cap limit = numeric_limits<Cap>::max()) {
-        check(s);
-        check(t);
-        assert(s != t && limit >= 0);
-        Cap total = 0;
-        vector<int> level(adj.size()), next(adj.size()), q;
-        vector<frame> path;
-        while (total < limit) {
-            bfs(s, t, level, q);
-            if (level[t] < 0) break;
-            path.reserve(size_t(level[t]) + 1);
-            // 通常は終点から逆向きに探索し、始点側の分岐が少ないときは順方向にする。
-            if (adj[s].size() * 2 < adj[t].size())
-                total += block<false>(s, t, limit - total, level, next, path);
-            else
-                total += block<true>(t, s, limit - total, level, next, path);
-        }
-        return total;
+        return dinic<false>(s, t, limit);
+    }
+
+    Cap hybrid_flow(int s, int t, Cap limit = numeric_limits<Cap>::max()) {
+        assert(adj.size() < INT_MAX / 2);
+        return dinic<true>(s, t, limit);
     }
 
     Cap push_relabel(int s, int t, Cap limit = numeric_limits<Cap>::max()) {

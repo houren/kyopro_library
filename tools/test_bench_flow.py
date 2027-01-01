@@ -50,13 +50,13 @@ class BenchmarkTest(unittest.TestCase):
         output = StringIO()
         good = ("ok", (2, 1, 5, 1000000, 2000000, 3000000))
         args = SimpleNamespace(acl=None, repeat=2, timeout=1)
-        with patch.object(bench, "measure", side_effect=[("timeout", ()), good, good, good, good]):
+        with patch.object(bench, "measure", side_effect=[("timeout", ()), *([good] * 6)]):
             row = bench.compare(self.binary, ("ak", 1, 42, 0), args, csv.writer(output))
         self.assertFalse(bench.update_worst({}, "ak", row))
-        self.assertEqual(row, {"dinic": "timeout", "fifo": 3000000, "hpf": 3000000})
+        self.assertEqual(row, {"dinic": "timeout", "fifo": 3000000, "hybrid": 3000000, "hpf": 3000000})
         output.seek(0)
         rows = list(csv.DictReader(output, fieldnames=bench.FIELDS))
-        self.assertEqual([r["solver"] for r in rows], ["dinic", "fifo", "hpf", "fifo", "hpf"])
+        self.assertEqual([r["solver"] for r in rows], ["dinic", "fifo", "hybrid", "hpf", "fifo", "hybrid", "hpf"])
         self.assertEqual(rows[0]["value"], "")
         self.assertEqual(rows[-1]["total_ns"], "3000000")
 

@@ -41,7 +41,7 @@ def measure(command, solver, timeout):
 
 def compare(binary, config, args, writer):
     command = [binary, *map(str, config)]
-    solvers = ["dinic", "fifo", "hpf"] + (["acl"] if args.acl else [])
+    solvers = ["dinic", "fifo", "hybrid", "hpf"] + (["acl"] if args.acl else [])
     samples = {s: [] for s in solvers}
     failed = {}
     reference = None
@@ -110,7 +110,7 @@ def main():
             writer = csv.writer(output) if output else None
             if writer:
                 writer.writerow(FIELDS)
-            print("case scale seed shuffle dinic_ms fifo_ms hpf_ms" + (" acl_ms" if args.acl else ""))
+            print("case scale seed shuffle dinic_ms fifo_ms hybrid_ms hpf_ms" + (" acl_ms" if args.acl else ""))
             failed = False
             worst = {}
             for config in itertools.product(args.cases, args.scale, args.seed, [shuffle]):

@@ -15,7 +15,7 @@ void require(bool ok, string_view message) {
 }
 
 template<class G>
-void run(const flow_case& input, bool fifo = false) {
+void run(const flow_case& input, string_view solver = "dinic") {
     constexpr bool hpf = is_same_v<G, pseudoflow<cap>>;
     const int n = input.n, t = n - 1;
     const auto start = timer::now();
@@ -31,7 +31,8 @@ void run(const flow_case& input, bool fifo = false) {
         tie(value, side) = g.solve();
     } else {
         if constexpr (is_same_v<G, max_flow<cap>>)
-            value = fifo ? g.push_relabel(0, t) : g.flow(0, t);
+            value = solver == "fifo" ? g.push_relabel(0, t) :
+                    solver == "hybrid" ? g.hybrid_flow(0, t) : g.flow(0, t);
         else value = g.flow(0, t);
         side = g.min_cut(0);
     }
@@ -74,7 +75,8 @@ int main(int argc, char** argv) try {
     if (solver == "dump") {
         cout << input.n << ' ' << input.edges.size() << '\n';
         for (auto [u, v, c] : input.edges) cout << u << ' ' << v << ' ' << c << '\n';
-    } else if (solver == "dinic" || solver == "fifo") run<max_flow<cap>>(input, solver == "fifo");
+    } else if (solver == "dinic" || solver == "fifo" || solver == "hybrid")
+        run<max_flow<cap>>(input, solver);
     else if (solver == "hpf") run<pseudoflow<cap>>(input);
 #ifdef WITH_ACL
     else if (solver == "acl") run<atcoder::mf_graph<cap>>(input);

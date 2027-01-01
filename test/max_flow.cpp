@@ -44,12 +44,14 @@ int main() {
             assert(balance.front() == -value && balance.back() == value);
             for (int i = 1; i < n - 1; ++i) assert(balance[i] == 0);
         };
-        for (int mode = 0; mode < 4; ++mode) {
+        using graph_type = max_flow<int>;
+        const auto methods = array{&graph_type::flow, &graph_type::push_relabel, &graph_type::hybrid_flow};
+        for (auto start : methods) for (auto resume : methods) {
             auto graph = net;
-            int first = mode & 1 ? graph.push_relabel(0, n - 1, limit) : graph.flow(0, n - 1, limit);
+            int first = (graph.*start)(0, n - 1, limit);
             assert(first == min(limit, best));
             verify(graph, first);
-            int rest = mode & 2 ? graph.push_relabel(0, n - 1) : graph.flow(0, n - 1);
+            int rest = (graph.*resume)(0, n - 1, INT_MAX);
             assert(first + rest == best);
             verify(graph, best);
             auto cut = graph.min_cut(0);
@@ -95,6 +97,22 @@ int main() {
         int a = common.flow(0, 1002), b = copy.push_relabel(0, 1002);
         assert(a == 500 && b == 500);
     }
+    // 各距離に 10 本ずつの独立な経路。4 フェーズ後、残りの上限は 3。
+    max_flow<int> layers(2 + 10 * 10);
+    int vertex = 2;
+    for (int length = 1; length <= 5; ++length) {
+        for (int j = 0; j < 10; ++j) {
+            int u = 0;
+            for (int k = 1; k < length; ++k) {
+                layers.add_edge(u, vertex, 1);
+                u = vertex++;
+            }
+            layers.add_edge(u, 1, 1);
+        }
+    }
+    int partial = layers.hybrid_flow(0, 1, 43);
+    int remaining = layers.flow(0, 1);
+    assert(partial == 43 && remaining == 7 && !layers.min_cut(0)[1]);
     max_flow<int> chain(200000);
     for (int i = 1; i < 200000; ++i) chain.add_edge(i - 1, i, 2);
     int res = chain.flow(0, 199999, 1);

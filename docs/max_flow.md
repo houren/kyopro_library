@@ -2,7 +2,7 @@
 
 [一覧](../library/README.md) · [実装](../library/graph/max_flow.cpp) · [テスト](../test/max_flow.cpp)
 
-反復版 Dinic 法と FIFO 順の Push–Relabel 法を同じ残余グラフで使える。どちらも再帰を使わず、辺の流量を追加順に取り出せる。
+反復版 Dinic 法と FIFO 順の Push–Relabel 法を同じ残余グラフで使える。途中で方式を切り替える `hybrid_flow` も含め、再帰を使わず、辺の流量を追加順に取り出せる。
 
 ```cpp
 max_flow<> g(3);
@@ -29,14 +29,18 @@ $n$ 頂点で初期化する。容量 `cap` の有向辺を追加して 0 始ま
 
 ```cpp
 Cap flow(int s, int t, Cap limit = numeric_limits<Cap>::max());
+Cap hybrid_flow(int s, int t, Cap limit = numeric_limits<Cap>::max());
 Cap push_relabel(int s, int t, Cap limit = numeric_limits<Cap>::max());
 ```
 
 異なる頂点 $s$ から $t$ に非負の `limit` を上限として流せるだけ流し、今回追加した流量を返す。残余グラフを保持し、同じ始点・終点で再開できる。最大流が型の上限を超える場合は 1 回では完了しない。
-両方とも時間の上界は $O(n^2(m+1))$ 、作業領域は $O(n)$ 。
+いずれも時間の上界は $O(n^2(m+1))$ 、作業領域は $O(n)$ 。
 
 - `flow` は Dinic 法。最短路の層を作り、共通経路の流量をまとめて更新する。通常は終点から逆向きに探索し、始点の隣接辺数が終点の半分未満なら順方向に探索する。二部マッチングなどで使いやすい。
 - `push_relabel` は余剰を持つ頂点を FIFO 順に処理する。逆 BFS で高さを定期的に再計算し、終点に送れない余剰は始点に戻す。格子グラフの最小カットなどで試す価値がある。高さを `int` で管理するため $n < \lfloor \mathrm{INT\_MAX}/2 \rfloor$ が必要。
+- `hybrid_flow` は Dinic 法で開始し、次の増加路があるときに限り、同じ残余グラフで FIFO Push–Relabel 法へ最大 1 回切り替える。頂点数の制約は `push_relabel` と同じ。再呼び出し時は再び Dinic 法から始める。
+
+切り替えの目安には、直前のフェーズで流量を更新した辺の延べ回数 $u$ と、そのフェーズの最短路長 $d$ を使う。$u > m$ なら同じ辺を繰り返し更新している。これに加え、4 フェーズ目以降は $u > n/8 + 4d$ でも切り替える。長い経路が少数あるだけのときや、更新が少なくなった終盤は Dinic 法を続けやすい。これらは経験則で、速い方を選べる保証はない。[比較ツール](../tools/bench_flow.md)で入力ごとの差を確認できる。
 
 ### 流量を制限してから再開する例
 
@@ -46,7 +50,7 @@ net.add_edge(0, 1, 8);
 net.add_edge(1, 3, 5);
 net.add_edge(0, 2, 4);
 net.add_edge(2, 3, 4);
-auto first = net.push_relabel(0, 3, 6);
+auto first = net.hybrid_flow(0, 3, 6);
 auto rest = net.flow(0, 3);
 assert(first == 6 && rest == 3);
 ```
