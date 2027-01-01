@@ -2,7 +2,7 @@
 
 template<class Cap = long long>
 struct max_flow {
-    static_assert(is_integral_v<Cap> && !is_same_v<Cap, bool>);
+    static_assert((is_integral_v<Cap> || is_same_v<Cap, __int128>) && !is_same_v<Cap, bool>);
 private:
     friend struct min_cut_structure;
     struct arc {
