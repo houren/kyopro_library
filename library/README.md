@@ -28,6 +28,7 @@
 | 文字列 | [F₂ 上の Rolling Hash](../docs/rolling_hash_f2.md) | 区間のハッシュと要素ごとの XOR の合成 | [実装](string/rolling_hash_f2.cpp) · [テスト](../test/rolling_hash_f2.cpp) |
 | グラフ | [最大流](../docs/max_flow.md) | Dinic 法、FIFO Push–Relabel 法と自動切り替えによる最大流と最小カット | [実装](graph/max_flow.cpp) · [テスト](../test/max_flow.cpp) |
 | グラフ | [Pseudoflow](../docs/pseudoflow.md) | 流量を復元せず最小カット値と始点側の頂点集合を取得 | [実装](graph/pseudoflow.cpp) · [テスト](../test/pseudoflow.cpp) |
+| グラフ | [Gomory–Hu Tree](../docs/gomory_hu_tree.md) | 無向グラフの全頂点対の最小カットを木で表現 | [実装](graph/gomory_hu_tree.cpp) · [テスト](../test/gomory_hu_tree.cpp) |
 | グラフ | [Project Selection](../docs/project_selection.md) | 依存関係・一括報酬・共通費用を含む案件選択 | [実装](graph/project_selection.cpp) · [テスト](../test/project_selection.cpp) |
 | グラフ | [Monge コスト最小化](../docs/monge_minimizer.md) | 多値変数の単項・二項コストの最小化と解の復元 | [実装](graph/monge_minimizer.cpp) · [テスト](../test/monge_minimizer.cpp) |
 | グラフ | [二部グラフの最小頂点被覆](../docs/bipartite_min_cover.md) | 重み付き最小頂点被覆の復元 | [実装](graph/bipartite_min_cover.cpp) · [テスト](../test/bipartite_min_cover.cpp) |
