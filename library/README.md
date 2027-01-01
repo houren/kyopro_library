@@ -13,6 +13,7 @@
 | 数学 | [法 2^61−1 の演算](../docs/mod_2_61_minus_1.md) | 64 ビット整数の剰余と積 | [実装](math/mod_2_61_minus_1.cpp) · [テスト](../test/mod_2_61_minus_1.cpp) |
 | 数学 | [素数表](../docs/prime_sieve.md) | 素数列挙と範囲内の素数判定 | [実装](math/prime_sieve.cpp) · [テスト](../test/prime_sieve.cpp) |
 | 幾何 | [偏角ソート](../docs/argument_sort.md) | 整数座標の点を中心まわりの偏角順に並べる | [実装](geometry/argument_sort.cpp) · [テスト](../test/argument_sort.cpp) |
+| 幾何 | [有向角](../docs/directed_angle.md) | 整数座標の 2 方向がなす反時計回りの角度 | [実装](geometry/directed_angle.cpp) · [テスト](../test/directed_angle.cpp) |
 | データ構造 | [Binary Indexed Tree](../docs/binary_indexed_tree.md) | 線形構築、一点加算、区間和、累積和の下限探索 | [実装](data_structure/binary_indexed_tree.cpp) · [テスト](../test/binary_indexed_tree.cpp) |
 | データ構造 | [区間加算 Binary Indexed Tree](../docs/range_add_binary_indexed_tree.md) | 線形構築、区間加算、区間和 | [実装](data_structure/range_add_binary_indexed_tree.cpp) · [テスト](../test/range_add_binary_indexed_tree.cpp) |
 | データ構造 | [Sparse Table](../docs/sparse_table.md) | 静的な区間最小値などを定数時間で取得 | [実装](data_structure/sparse_table.cpp) · [テスト](../test/sparse_table.cpp) |
