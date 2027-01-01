@@ -65,6 +65,21 @@ int main() {
         auto expected = ref.flow(0, n - 1);
         assert(ans == expected && chosen == ref.min_cut(0));
     }
+    // 各支流から 1 ずつが長い共通経路に入り、残りは近くの需要を満たす。
+    for (int k : {1, 3, 64}) {
+        int t = 3 * k + 1;
+        pseudoflow<int> branches(t + 1, 0, t);
+        branches.add_edge(0, 2 * k + 1, 1);
+        for (int i = 2 * k + 1; i < t; ++i) branches.add_edge(i, i + 1, 2 * k + 1);
+        for (int i = 1; i <= k; ++i) {
+            branches.add_edge(0, i, 2);
+            branches.add_edge(i, i + k, 1);
+            branches.add_edge(i + k, t, 1);
+            branches.add_edge(i, 2 * k + 1, 1);
+        }
+        auto [flow, source_side] = branches.solve();
+        assert(flow == 2 * k + 1 && count(source_side.begin(), source_side.end(), true) == 1);
+    }
     int n = 200000;
     pseudoflow<int> chain(n, 0, n - 1);
     for (int i = 1; i < n; ++i) chain.add_edge(i - 1, i, i == 1 ? 2 : 1);

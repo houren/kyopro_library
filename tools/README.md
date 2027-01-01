@@ -27,6 +27,15 @@ python3 tools/verify.py --sanitize  # CI と同じ未定義動作検査付き
 python3 tools/verify.py --staged    # ステージ済みの内容を検証
 ```
 
+## 最大流・最小カットの計測
+
+[ベンチマークの使い方と入力一覧](bench_flow.md)
+
+```sh
+python3 tools/bench_flow.py --cases anti_dinic anti_fifo tributaries
+python3 tools/test_bench_flow.py
+```
+
 ## Library Checker で検証する
 
 Linux / WSL で Git、GCC、Python の仮想環境を使う。初回は次を実行する。
