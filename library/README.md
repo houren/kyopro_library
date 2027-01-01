@@ -38,7 +38,7 @@
 | グラフ | [オフライン動的連結性](../docs/offline_dynamic_connectivity.md) | 無向辺の追加・削除と連結成分の集約 | [実装](graph/offline_dynamic_connectivity.cpp) · [テスト](../test/offline_dynamic_connectivity.cpp) |
 | グラフ | [トポロジカルソート](../docs/topological_sort.md) | 有向グラフの順序付けと閉路判定 | [実装](graph/topological_sort.cpp) · [テスト](../test/topological_sort.cpp) |
 | 木 | [Cartesian Tree](../docs/cartesian_tree.md) | 区間の最小値で左右に分割した木の構築 | [実装](tree/cartesian_tree.cpp) · [テスト](../test/cartesian_tree.cpp) |
-| 木 | [全方位木 DP](../docs/rerooting.md) | 隣接順を保って各頂点を根とする DP を計算 | [実装](tree/rerooting.cpp) · [テスト](../test/rerooting.cpp) |
+| 木 | [全方位木 DP](../docs/rerooting.md) | 隣接順を保つ全方位木 DP、辺番号と頂点の処理を分離可能 | [実装](tree/rerooting.cpp) · [テスト](../test/rerooting.cpp) |
 | 木 | [Euler Tour](../docs/euler_tour.md) | 一点更新、経路和、部分木和、入退場時刻 | [実装](tree/euler_tour.cpp) · [テスト](../test/euler_tour.cpp) |
 | 木 | [Heavy-Light Decomposition](../docs/heavy_light_decomposition.md) | 一点更新、向きのある経路積、部分木積、経路の区間分解 | [実装](tree/heavy_light_decomposition.cpp) · [テスト](../test/heavy_light_decomposition.cpp) |
 | 木 | [Lowest Common Ancestor](../docs/lowest_common_ancestor.md) | 最近共通祖先、距離、指定段数の祖先 | [実装](tree/lowest_common_ancestor.cpp) · [テスト](../test/lowest_common_ancestor.cpp) |
