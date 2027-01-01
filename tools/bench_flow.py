@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = """anti_dinic anti_fifo tributaries anti_scaling ak genrmf shared_head
+CASES = """anti_dinic anti_fifo anti_both tributaries anti_scaling ak genrmf shared_head
 shared_tail bottleneck parallel sparse dense cover grid labels random""".split()
 FIELDS = "case scale seed shuffle solver round status n m value build_ns cut_ns total_ns".split()
 

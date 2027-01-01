@@ -87,6 +87,19 @@ struct flow_case {
         }
     }
 
+    // 始点と終点だけを共有し、各部分の最小カット値を足せるようにする。
+    void anti_both(int scale) {
+        anti_dinic(scale, false);
+        flow_case other;
+        other.anti_fifo(80 * scale);
+        int t = n - 1;
+        vertices(other.n - 2);
+        for (auto& e : edges) if (e.v == t) e.v = n - 1;
+        auto map_vertex = [&](int v) { return v == 0 ? 0 : t + v - 1; };
+        for (auto [u, v, c] : other.edges) add(map_vertex(u), map_vertex(v), c);
+        expected += other.expected;
+    }
+
     void ak(int k) {
         int s = vertices(1), a = vertices(2 * k + 2), b = vertices(2 * k + 2), t = vertices(1);
         expected = 2 * k + 3;
@@ -225,6 +238,7 @@ inline flow_case generate(string_view name, int scale, unsigned seed, bool reord
     if (name == "anti_dinic") g.anti_dinic(scale, false);
     else if (name == "anti_scaling") g.anti_dinic(scale, true);
     else if (name == "anti_fifo") g.anti_fifo(80 * scale);
+    else if (name == "anti_both") g.anti_both(scale);
     else if (name == "ak") g.ak(500 * scale);
     else if (name == "genrmf") g.genrmf(16, 32 * scale, rng);
     else if (name == "shared_head" || name == "shared_tail") g.shared(4000 * scale, name == "shared_tail");

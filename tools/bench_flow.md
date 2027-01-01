@@ -11,7 +11,7 @@
 python3 tools/bench_flow.py
 
 # 代表的な苦手ケースを 3 段階の規模で比較
-python3 tools/bench_flow.py --cases anti_dinic anti_fifo tributaries --scale 1 2 4 --repeat 3
+python3 tools/bench_flow.py --cases anti_dinic anti_fifo anti_both tributaries --scale 1 2 4 --repeat 3
 
 # ACL を加えて辺順の影響を確認。--acl には atcoder/ の親を指定する
 python3 tools/bench_flow.py --acl .. --cases anti_fifo --shuffle --seed 42 5489 --csv .cache/shuffled.csv
@@ -48,6 +48,7 @@ python3 tools/test_bench_flow.py
 | --- | ---: | ---: | --- |
 | `anti_dinic` | 285 | 575 | 中央の容量 1 の完全二部グラフを交互に逆流させ、最短路を段階的に延ばす。 |
 | `anti_fifo` | 800 | 1,037 | 余剰を細分化して長い経路へ送り込む。大容量の枝を最後に置くため、特に辺順の影響が大きい。 |
+| `anti_both` | 1,083 | 1,612 | `anti_dinic` と `anti_fifo` の始点・終点だけを共有する。途中で方式を切り替えても負荷が残るかを見る。 |
 | `tributaries` | 3,602 | 6,001 | 多数の支流から長い共通経路へ少量ずつ送る。Pseudoflow で同じ木の経路を繰り返し処理する負荷を見る。 |
 | `anti_scaling` | 1,180 | 5,833 | 容量の各ビットに対応する逆流用の層を重ねる。容量スケーリング向けの入力であり、比較対象にスケーリング実装は含まない。 |
 | `ak` | 2,006 | 3,007 | 容量が減る鎖と入れ子の近道を持つ鎖を並列に置く AK 型。 |
