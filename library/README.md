@@ -17,6 +17,7 @@
 | データ構造 | [Binary Indexed Tree](../docs/binary_indexed_tree.md) | 線形構築、一点加算、区間和、累積和の下限探索 | [実装](data_structure/binary_indexed_tree.cpp) · [テスト](../test/binary_indexed_tree.cpp) |
 | データ構造 | [区間加算 Binary Indexed Tree](../docs/range_add_binary_indexed_tree.md) | 線形構築、区間加算、区間和 | [実装](data_structure/range_add_binary_indexed_tree.cpp) · [テスト](../test/range_add_binary_indexed_tree.cpp) |
 | データ構造 | [Sparse Table](../docs/sparse_table.md) | 静的な区間最小値などを定数時間で取得 | [実装](data_structure/sparse_table.cpp) · [テスト](../test/sparse_table.cpp) |
+| データ構造 | [2 次元 Sparse Table](../docs/sparse_table_2d.md) | 静的な長方形の最小値などを定数時間で取得 | [実装](data_structure/sparse_table_2d.cpp) · [テスト](../test/sparse_table_2d.cpp) |
 | データ構造 | [Wavelet Matrix](../docs/wavelet_matrix.md) | 区間の k 番目・頻度・XOR 順の検索、事前登録した値への更新 | [実装](data_structure/wavelet_matrix.cpp) · [テスト](../test/wavelet_matrix.cpp) |
 | 木 | [Cartesian Tree](../docs/cartesian_tree.md) | 区間の最小値で左右に分割した木の構築 | [実装](tree/cartesian_tree.cpp) · [テスト](../test/cartesian_tree.cpp) |
 | 木 | [全方位木 DP](../docs/rerooting.md) | 隣接順を保って各頂点を根とする DP を計算 | [実装](tree/rerooting.cpp) · [テスト](../test/rerooting.cpp) |
