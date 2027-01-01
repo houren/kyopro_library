@@ -28,6 +28,7 @@
 | 文字列 | [F₂ 上の Rolling Hash](../docs/rolling_hash_f2.md) | 区間のハッシュと要素ごとの XOR の合成 | [実装](string/rolling_hash_f2.cpp) · [テスト](../test/rolling_hash_f2.cpp) |
 | グラフ | [最大流](../docs/max_flow.md) | 反復版 Dinic 法による最大流と最小カット | [実装](graph/max_flow.cpp) · [テスト](../test/max_flow.cpp) |
 | グラフ | [Monge コスト最小化](../docs/monge_minimizer.md) | 多値変数の単項・二項コストの最小化と解の復元 | [実装](graph/monge_minimizer.cpp) · [テスト](../test/monge_minimizer.cpp) |
+| グラフ | [二部グラフの最小頂点被覆](../docs/bipartite_min_cover.md) | 重み付き最小頂点被覆の復元 | [実装](graph/bipartite_min_cover.cpp) · [テスト](../test/bipartite_min_cover.cpp) |
 | グラフ | [オフライン動的連結性](../docs/offline_dynamic_connectivity.md) | 無向辺の追加・削除と連結成分の集約 | [実装](graph/offline_dynamic_connectivity.cpp) · [テスト](../test/offline_dynamic_connectivity.cpp) |
 | グラフ | [トポロジカルソート](../docs/topological_sort.md) | 有向グラフの順序付けと閉路判定 | [実装](graph/topological_sort.cpp) · [テスト](../test/topological_sort.cpp) |
 | 木 | [Cartesian Tree](../docs/cartesian_tree.md) | 区間の最小値で左右に分割した木の構築 | [実装](tree/cartesian_tree.cpp) · [テスト](../test/cartesian_tree.cpp) |
