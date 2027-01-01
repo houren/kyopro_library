@@ -65,3 +65,4 @@ vector<bool> min_cut(int s) const;
 
 `get_edge` は辺 $0 \le i < m$ の現在の流量を $O(1)$ 時間で返す。`edges` は全辺の流量を追加順に $O(m)$ 時間で返す。
 `min_cut` は残余グラフで $s$ から到達できる頂点を真とする配列を $O(n+m)$ 時間で返す。最大流を流し終えたとき、真の頂点集合が最小カットの始点側となる。
+同じ始点と終点について、最小カットの一意性や全解に共通する条件を調べるには [min_cut_structure](min_cut_structure.md) を使う。
