@@ -52,7 +52,33 @@ int main() {
     auto b = h.solve();
     assert(b && b->cost == 14 && b->flow == vector<long long>({3, 3, 2}));
 
-    min_cost_circulation<> big(2);
+    static_assert(is_same_v<decltype(a->cost), long long>);
+    static_assert(is_same_v<decltype(full->value), long long>);
+    static_assert(is_same_v<decltype(full->potential), vector<long long>>);
+    min_cost_circulation<> boundary(1);
+    boundary.add_edge(0, 0, 1, 1, LLONG_MAX);
+    assert(boundary.solve()->cost == LLONG_MAX);
+    boundary.add_edge(0, 0, 1, 1, 1);
+    bool overflow = false;
+    try { boundary.solve(); } catch (const overflow_error&) { overflow = true; }
+    assert(overflow);
+    min_cost_circulation<> product(1);
+    product.add_edge(0, 0, 2, 2, LLONG_MIN);
+    overflow = false;
+    try { product.solve(); } catch (const overflow_error&) { overflow = true; }
+    assert(overflow);
+    min_cost_circulation<> scaled(2);
+    scaled.add_edge(0, 1, 1, LLONG_MAX);
+    overflow = false;
+    try { scaled.solve(); } catch (const overflow_error&) { overflow = true; }
+    assert(overflow);
+    min_cost_circulation<> width(2);
+    overflow = false;
+    try { width.add_edge(0, 1, LLONG_MIN, LLONG_MAX, 0); }
+    catch (const overflow_error&) { overflow = true; }
+    assert(overflow);
+
+    min_cost_circulation<long long, long long, __int128> big(2);
     big.add_edge(0, 1, LLONG_MIN, LLONG_MAX, LLONG_MIN);
     big.add_edge(1, 0, 0, LLONG_MAX, 0);
     big.add_edge(0, 0, -2, 7, LLONG_MAX);

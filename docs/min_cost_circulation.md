@@ -70,7 +70,7 @@ bool possible(int n, const vector<pair<int, int>>& edges, int k, int d) {
 ## 構築
 
 ```cpp
-template<class Cap = long long, class Cost = long long> struct min_cost_circulation;
+template<class Cap = long long, class Cost = long long, class T = long long> struct min_cost_circulation;
 explicit min_cost_circulation(int n);
 int add_edge(int u, int v, Cap hi, Cost cost);
 int add_edge(int u, int v, Cap lo, Cap hi, Cost cost);
@@ -80,30 +80,33 @@ void add_demand(int v, Cap b);
 
 頂点番号は $[0,n)$ 。辺 $u\to v$ に流量の閉区間 $[lo,hi]$ と単位費用を設定し、0 始まりの追加番号を返す。4 引数版は下限 0。下限・上限・費用は負でもよい。多重辺、自己ループを許す。各頂点の流出量から流入量を引いた値が、供給の合計から需要の合計を引いた値になる。負の供給は需要と等価。
 
-`Cap` と `Cost` は 64 ビット以下の符号付き整数型。頂点数・辺数・収支の制約は [lower_bound_flow](lower_bound_flow.md) と同じ。総費用の加算途中も含め、内部の価格・被約費用と費用計算は符号付き 128 ビットに収まること。
+`Cap` と `Cost` は 64 ビット以下の符号付き整数型。計算型 `T` の既定は `long long` 。頂点数・辺数・収支の制約は [lower_bound_flow<Cap, T>](lower_bound_flow.md) と同じ。
+残余容量、余剰量、費用を $n+1$ 倍した値とその逆符号、価格更新、被約費用、各辺の流量と費用の積、追加順に足し合わせた途中の総費用は `T` に収める。これらの演算で範囲を超えた場合は `overflow_error` を送出する。実行不能を表す `nullopt` とは区別する。
+64 ビットでは不足する場合は `min_cost_circulation<long long, long long, __int128>` を使う。入力の型はそのまま、内部計算と総費用・追加流量・ポテンシャルを 128 ビットにできる。
+
 構築は $O(n)$ 、辺追加は償却 $O(1)$ 、供給・需要の追加は $O(1)$ 。
 
 ## 求解
 
 ```cpp
 struct result {
-    __int128 cost;
+    T cost;
     vector<Cap> flow;
-    vector<__int128> potential;
+    vector<T> potential;
 };
 optional<result> solve() const;
 struct flow_result {
-    __int128 value, cost;
+    T value, cost;
     vector<Cap> flow;
-    vector<__int128> potential;
+    vector<T> potential;
 };
 optional<flow_result> flow(
-    int s, int t, __int128 limit = numeric_limits<__int128>::max()) const;
+    int s, int t, T limit = numeric_limits<T>::max()) const;
 ```
 
 `solve()` は指定した収支を満たす最小費用、追加順の辺流量、頂点番号順の整数ポテンシャルを返す。$n=0$ では費用 0 と空配列を返す。
 
-`flow(s, t, limit)` は異なる $s,t$ と非負の上限を受け取る。指定済みの収支に加えて $s$ から $t$ に送れる非負の最大流量を `value` に返す。上限はこの追加分にだけ適用し、省略時は上限なし。`cost` は指定済みの収支や循環も含む総費用の最小値。`flow` と `potential` はそのときの辺流量とポテンシャル。上限 0 は `solve()` と同じ最適値を与える。
+`flow(s, t, limit)` は異なる $s,t$ と非負の上限を受け取る。指定済みの収支に加えて $s$ から $t$ に送れる非負の最大流量を `value` に返す。上限はこの追加分にだけ適用し、省略時は `T` の最大値。`cost` は指定済みの収支や循環も含む総費用の最小値。`flow` と `potential` はそのときの辺流量とポテンシャル。上限 0 は `solve()` と同じ最適値を与える。
 
 どちらも実行不能なら `nullopt` 。上限まで送れなくても、それ以下に実行可能な流量があれば成功する。辺や収支を追加して再計算できる。毎回初めから解き直す。
 

@@ -19,7 +19,7 @@ int main() {
     cin.tie(nullptr);
     int n, m;
     cin >> n >> m;
-    min_cost_circulation<> g(n);
+    min_cost_circulation<long long, long long, __int128> g(n);
     for (int i = 0; i < n; ++i) {
         long long b;
         cin >> b;

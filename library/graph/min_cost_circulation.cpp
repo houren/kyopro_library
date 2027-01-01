@@ -2,54 +2,56 @@
 
 #include "lower_bound_flow.cpp"
 
-template<class Cap = long long, class Cost = long long>
+template<class Cap = long long, class Cost = long long, class T = long long>
 struct min_cost_circulation {
     static_assert(is_integral_v<Cost> && is_signed_v<Cost> && sizeof(Cost) <= 8);
     struct result {
-        __int128 cost;
+        T cost;
         vector<Cap> flow;
-        vector<__int128> potential;
+        vector<T> potential;
     };
     struct flow_result {
-        __int128 value, cost;
+        T value, cost;
         vector<Cap> flow;
-        vector<__int128> potential;
+        vector<T> potential;
     };
 
 private:
     struct edge { int u, v; Cap lo, hi; Cost cost; };
     int n;
-    lower_bound_flow<Cap> bounds;
+    lower_bound_flow<Cap, T> bounds;
     vector<edge> edges;
 
     struct scaling {
-        struct arc { int to, rev; __int128 cap, cost; };
+        struct arc { int to, rev; T cap, cost; };
         int n;
         vector<vector<arc>> g;
-        vector<__int128> price, excess;
+        vector<T> price, excess;
         vector<int> cur;
-        __int128 eps = 1;
+        T eps = 1;
 
         explicit scaling(int n) : n(n), g(n), price(n), excess(n), cur(n) {}
 
         int add(const edge& e, Cap f) {
             auto [u, v, lo, hi, c] = e;
-            __int128 cost = __int128(c) * (n + 1);
+            T cost;
+            if (__builtin_mul_overflow(T(c), n + 1, &cost) || cost == numeric_limits<T>::min())
+                throw overflow_error("min_cost_circulation: scaled cost");
             eps = max(eps, max(cost, -cost));
             int i = g[u].size(), j = g[v].size();
-            g[u].push_back({v, j, __int128(hi) - f, cost});
-            g[v].push_back({u, i, __int128(f) - lo, -cost});
+            g[u].push_back({v, j, T(hi) - f, cost});
+            g[v].push_back({u, i, T(f) - lo, -cost});
             return i;
         }
 
-        __int128 reduced(int u, const arc& a) const {
-            return a.cost + price[u] - price[a.to];
+        T reduced(int u, const arc& a) const {
+            return flow_detail::add(a.cost, flow_detail::sub(price[u], price[a.to]));
         }
-        void push(int u, arc& a, __int128 d) {
+        void push(int u, arc& a, T d) {
             a.cap -= d;
             g[a.to][a.rev].cap += d;
-            excess[u] -= d;
-            excess[a.to] += d;
+            excess[u] = flow_detail::sub(excess[u], d);
+            excess[a.to] = flow_detail::add(excess[a.to], d);
         }
         vector<int> dist;
         vector<vector<int>> bucket;
@@ -79,22 +81,28 @@ private:
                         if (dist[u] <= d) continue;
                         const auto& a = g[u][rev.rev];
                         if (!a.cap) continue;
-                        __int128 c = reduced(u, a);
+                        T c = reduced(u, a);
                         // 既に負なら 0。そうでなければ厳密に負にする最小ステップ数。
-                        __int128 nd = d + (c < 0 ? 0 : c / eps + 1);
-                        if (nd >= dist[u]) continue;
-                        dist[u] = int(nd);
+                        T steps = c < 0 ? -1 : c / eps;
+                        if (steps >= dist[u] - d - 1) continue;
+                        int nd = d + int(steps) + 1;
+                        dist[u] = nd;
                         bucket[nd].push_back(u);
                     }
                 }
             }
-            for (int u = 0; u < n; ++u) price[u] -= eps * min(dist[u], limit);
+            for (int u = 0; u < n; ++u) {
+                T change;
+                if (__builtin_mul_overflow(eps, min(dist[u], limit), &change))
+                    throw overflow_error("min_cost_circulation: price change");
+                price[u] = flow_detail::sub(price[u], change);
+            }
             fill(cur.begin(), cur.end(), 0);
         }
 
         void optimize() {
             do {
-                eps = (eps + 3) / 4;
+                eps = (eps - 1) / 4 + 1;
                 for (int u = 0; u < n; ++u)
                     for (auto& a : g[u])
                         if (a.cap && reduced(u, a) < 0) push(u, a, a.cap);
@@ -113,10 +121,10 @@ private:
                     int& i = cur[u];
                     while (excess[u] > 0) {
                         if (i == int(g[u].size())) {
-                            __int128 best = numeric_limits<__int128>::max();
+                            T best = numeric_limits<T>::max();
                             for (auto& a : g[u]) if (a.cap) best = min(best, reduced(u, a));
-                            assert(best != numeric_limits<__int128>::max() && best >= 0);
-                            price[u] -= best + eps;
+                            assert(best >= 0);
+                            price[u] = flow_detail::sub(flow_detail::sub(price[u], best), eps);
                             ++relabels;
                             // 価格更新で走査済みの辺も使えるようになる。
                             i = 0;
@@ -126,8 +134,8 @@ private:
                             ++i;
                             continue;
                         }
-                        __int128 d = min(a.cap, excess[u]);
-                        if (excess[a.to] <= 0 && excess[a.to] + d > 0) active.push(a.to);
+                        T d = min(a.cap, excess[u]);
+                        if (excess[a.to] <= 0 && excess[a.to] > -d) active.push(a.to);
                         push(u, a, d);
                     }
                 }
@@ -136,10 +144,10 @@ private:
 
         // 残余辺の被約費用は -1 以上。全頂点が丸め境界を避ける共通シフトなら、
         // 切り下げ後に負となる辺はない。禁止される剰余は高々 n 個。
-        vector<__int128> potentials() {
+        vector<T> potentials() {
             int scale = n + 1;
             vector<bool> used(scale);
-            for (auto p : price) used[(-p) % scale] = true;
+            for (auto p : price) used[-(p % scale)] = true;
             int shift = 0;
             while (used[shift]) ++shift;
             for (auto& p : price) {
@@ -173,7 +181,7 @@ public:
     }
 
     optional<flow_result> flow(
-        int s, int t, __int128 limit = numeric_limits<__int128>::max()) const {
+        int s, int t, T limit = numeric_limits<T>::max()) const {
         auto feasible = bounds.flow(s, t, limit);
         if (!feasible) return nullopt;
         // 循環流による改善では各頂点の収支が変わらないため、最大流量も保たれる。
@@ -191,11 +199,14 @@ private:
             else if (e.lo < e.hi) pos[i] = solver.add(e, f[i]);
         }
         solver.optimize();
-        __int128 total = 0;
+        T total = 0;
         for (int i = 0; i < int(edges.size()); ++i) {
             const auto& e = edges[i];
             if (pos[i] >= 0) f[i] = Cap(e.hi - solver.g[e.u][pos[i]].cap);
-            total += __int128(f[i]) * e.cost;
+            T term;
+            if (__builtin_mul_overflow(T(f[i]), T(e.cost), &term) ||
+                __builtin_add_overflow(total, term, &total))
+                throw overflow_error("min_cost_circulation: total cost");
         }
         return result{total, move(f), solver.potentials()};
     }
