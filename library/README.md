@@ -24,6 +24,7 @@
 | データ構造 | [Binary Trie](../docs/binary_trie.md) | 多重集合の追加・削除と XOR 順の選択 | [実装](data_structure/binary_trie.cpp) · [テスト](../test/binary_trie.cpp) |
 | データ構造 | [Union-Find](../docs/union_find.md) | 連結成分数と併合の成否を管理 | [実装](data_structure/union_find.cpp) · [テスト](../test/union_find.cpp) |
 | データ構造 | [成分集約付き Union-Find](../docs/union_find_monoid.md) | 成分の併合と値の合成 | [実装](data_structure/union_find_monoid.cpp) · [テスト](../test/union_find_monoid.cpp) |
+| グラフ | [オフライン動的連結性](../docs/offline_dynamic_connectivity.md) | 無向辺の追加・削除と連結成分の集約 | [実装](graph/offline_dynamic_connectivity.cpp) · [テスト](../test/offline_dynamic_connectivity.cpp) |
 | 木 | [Cartesian Tree](../docs/cartesian_tree.md) | 区間の最小値で左右に分割した木の構築 | [実装](tree/cartesian_tree.cpp) · [テスト](../test/cartesian_tree.cpp) |
 | 木 | [全方位木 DP](../docs/rerooting.md) | 隣接順を保って各頂点を根とする DP を計算 | [実装](tree/rerooting.cpp) · [テスト](../test/rerooting.cpp) |
 | 木 | [Euler Tour](../docs/euler_tour.md) | 一点更新、経路和、部分木和、入退場時刻 | [実装](tree/euler_tour.cpp) · [テスト](../test/euler_tour.cpp) |
