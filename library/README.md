@@ -38,6 +38,7 @@
 | グラフ | [二部グラフの最小頂点被覆](../docs/bipartite_min_cover.md) | 重み付き最小頂点被覆の復元 | [実装](graph/bipartite_min_cover.cpp) · [テスト](../test/bipartite_min_cover.cpp) |
 | グラフ | [オフライン動的連結性](../docs/offline_dynamic_connectivity.md) | 無向辺の追加・削除と連結成分の集約 | [実装](graph/offline_dynamic_connectivity.cpp) · [テスト](../test/offline_dynamic_connectivity.cpp) |
 | グラフ | [トポロジカルソート](../docs/topological_sort.md) | 有向グラフの順序付けと閉路判定 | [実装](graph/topological_sort.cpp) · [テスト](../test/topological_sort.cpp) |
+| 木 | [木の直径](../docs/tree_diameter.md) | 重み付き・重みなしの木で直径とパスを取得 | [実装](tree/tree_diameter.cpp) · [テスト](../test/tree_diameter.cpp) |
 | 木 | [Cartesian Tree](../docs/cartesian_tree.md) | 区間の最小値で左右に分割した木の構築 | [実装](tree/cartesian_tree.cpp) · [テスト](../test/cartesian_tree.cpp) |
 | 木 | [全方位木 DP](../docs/rerooting.md) | 隣接順を保つ全方位木 DP、辺番号と頂点の処理を分離可能 | [実装](tree/rerooting.cpp) · [テスト](../test/rerooting.cpp) |
 | 木 | [Euler Tour](../docs/euler_tour.md) | 一点更新、経路和、部分木和、入退場時刻 | [実装](tree/euler_tour.cpp) · [テスト](../test/euler_tour.cpp) |
@@ -49,6 +50,7 @@
 | 対象 | 検証コード |
 | --- | --- |
 | NTT の畳み込み | [Convolution Mod](../verify/yosupo/convolution_mod.cpp) |
+| 木の直径 | [Tree Diameter](../verify/yosupo/tree_diameter.cpp) |
 | Dijkstra 法 | [Shortest Path](../verify/yosupo/shortest_path.cpp) |
 | 多項式除算 | [Division Of Polynomials](../verify/yosupo/division_of_polynomials.cpp) |
 | FPS の指数 | [Exp Of Formal Power Series](../verify/yosupo/exp_of_formal_power_series.cpp) |
