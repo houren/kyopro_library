@@ -31,6 +31,21 @@ auto b = h.solve();
 assert(b && b->cost == 14 && b->flow == vector<long long>({3, 3, 2}));
 ```
 
+### 上限付き最小費用最大流
+
+上限まで流せるだけ流し、その流量を保ったまま費用を最小化する。単位費用 1 の辺を先に使い切り、残りを単位費用 4 の辺で送る例。
+
+```cpp
+min_cost_circulation<> paths(2);
+paths.add_edge(0, 1, 5, 4);
+paths.add_edge(0, 1, 3, 1);
+auto limited = paths.flow(0, 1, 5);
+assert(limited && limited->value == 5 && limited->cost == 11);
+assert(limited->flow == vector<long long>({2, 3}));
+auto full = paths.flow(0, 1);
+assert(full && full->value == 8 && full->cost == 23);
+```
+
 ### 応用例　最短距離の最大化
 
 [ABC397 G](https://atcoder.jp/contests/abc397/tasks/abc397_g) の [費用流双対による解説](https://atcoder.jp/contests/abc397/editorial/12459) を使う。重み 0 の有向辺のうち $k$ 本を重み 1 にしたとき、頂点 0 から $n-1$ への最短距離を $d$ 以上にできるか判定する。最大の $d$ は二分探索で求まる。
@@ -57,12 +72,13 @@ bool possible(int n, const vector<pair<int, int>>& edges, int k, int d) {
 ```cpp
 template<class Cap = long long, class Cost = long long> struct min_cost_circulation;
 explicit min_cost_circulation(int n);
+int add_edge(int u, int v, Cap hi, Cost cost);
 int add_edge(int u, int v, Cap lo, Cap hi, Cost cost);
 void add_supply(int v, Cap b);
 void add_demand(int v, Cap b);
 ```
 
-頂点番号は $[0,n)$ 。辺 $u\to v$ に流量の閉区間 $[lo,hi]$ と単位費用を設定し、0 始まりの追加番号を返す。下限・上限・費用は負でもよい。多重辺、自己ループを許す。各頂点の流出量から流入量を引いた値が、供給の合計から需要の合計を引いた値になる。負の供給は需要と等価。
+頂点番号は $[0,n)$ 。辺 $u\to v$ に流量の閉区間 $[lo,hi]$ と単位費用を設定し、0 始まりの追加番号を返す。4 引数版は下限 0。下限・上限・費用は負でもよい。多重辺、自己ループを許す。各頂点の流出量から流入量を引いた値が、供給の合計から需要の合計を引いた値になる。負の供給は需要と等価。
 
 `Cap` と `Cost` は 64 ビット以下の符号付き整数型。頂点数・辺数・収支の制約は [lower_bound_flow](lower_bound_flow.md) と同じ。総費用の加算途中も含め、内部の価格・被約費用と費用計算は符号付き 128 ビットに収まること。
 構築は $O(n)$ 、辺追加は償却 $O(1)$ 、供給・需要の追加は $O(1)$ 。
@@ -76,13 +92,26 @@ struct result {
     vector<__int128> potential;
 };
 optional<result> solve() const;
+struct flow_result {
+    __int128 value, cost;
+    vector<Cap> flow;
+    vector<__int128> potential;
+};
+optional<flow_result> flow(
+    int s, int t, __int128 limit = numeric_limits<__int128>::max()) const;
 ```
 
-実行不能なら `nullopt` 。実行可能なら最小費用、追加順の辺流量、頂点番号順の整数ポテンシャルを返す。$n=0$ では費用 0 と空配列を返す。辺や収支を追加して再計算できる。毎回初めから解き直す。
+`solve()` は指定した収支を満たす最小費用、追加順の辺流量、頂点番号順の整数ポテンシャルを返す。$n=0$ では費用 0 と空配列を返す。
+
+`flow(s, t, limit)` は異なる $s,t$ と非負の上限を受け取る。指定済みの収支に加えて $s$ から $t$ に送れる非負の最大流量を `value` に返す。上限はこの追加分にだけ適用し、省略時は上限なし。`cost` は指定済みの収支や循環も含む総費用の最小値。`flow` と `potential` はそのときの辺流量とポテンシャル。上限 0 は `solve()` と同じ最適値を与える。
+
+どちらも実行不能なら `nullopt` 。上限まで送れなくても、それ以下に実行可能な流量があれば成功する。辺や収支を追加して再計算できる。毎回初めから解き直す。
 
 頂点のポテンシャルを $p$ とすると、各辺の被約費用 $r=cost+p[u]-p[v]$ は、流量が上限未満なら $r\ge 0$ 、下限より大きければ $r\le 0$ となる。流量と収支の検査に加えて、この条件を確認すれば最適性を検証できる。
 
 ### アルゴリズム
+
+`flow` では最初に下限制約付き最大流を求める。その後の費用最小化は各頂点の収支を変えないので、最大流量が保たれる。以下の計算量は両方式に共通する。
 
 [下限制約付きフロー](lower_bound_flow.md) で実行可能な流量を 1 つ作り、残余グラフ上で FIFO 順の Cost Scaling と Global Relabel を使う。自己ループは収支に影響しないため、負費用なら上限、それ以外は下限とする。
 

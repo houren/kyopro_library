@@ -37,11 +37,12 @@ $n$ 頂点を作る。辺 $u\to v$ の流量を閉区間 $[lo,hi]$ に制限し�
 
 ```cpp
 optional<vector<Cap>> solve() const;
-optional<pair<__int128, vector<Cap>>> flow(int s, int t) const;
+optional<pair<__int128, vector<Cap>>> flow(
+    int s, int t, __int128 limit = numeric_limits<__int128>::max()) const;
 ```
 
 - `solve()` は指定した収支を満たす各辺の流量を追加順で返す。供給・需要が全て 0 なら循環流を求める。ちょうど $F$ 流したいときは `add_supply(s, F)` と `add_demand(t, F)` を指定して呼ぶ。
-- `flow(s, t)` は異なる $s,t$ について、指定済みの収支に加えて $s$ から $t$ に送れる非負の最大流量と、そのときの各辺の流量を返す。供給・需要が未指定なら通常の下限制約付き最大流となる。
+- `flow(s, t, limit)` は異なる $s,t$ について、指定済みの収支に加えて $s$ から $t$ に送れる $[0,\mathrm{limit}]$ 内の最大流量と、そのときの各辺の流量を返す。`limit` は非負で、省略時は上限なし。供給・需要が未指定なら通常の下限制約付き最大流となる。下限のため最低 2 流す必要がある場合、上限 1 なら `nullopt` となる。
 
 どちらも実行不能なら `nullopt` 。流量 0 の解とは区別する。再呼び出し時は初めから解き直す。$n=0$ での `solve()` は空配列を返す。
 

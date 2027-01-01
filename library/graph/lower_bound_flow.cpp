@@ -14,7 +14,7 @@ private:
     void check(int v) const { assert(0 <= v && v < n); }
 
     // 下限を流した後の不足分を補う。追加流量は t から s に戻す辺で表す。
-    optional<pair<__int128, vector<Cap>>> find_flow(int s, int t) const {
+    optional<pair<__int128, vector<Cap>>> find_flow(int s, int t, __int128 limit) const {
         max_flow<__int128> g(n + 2);
         for (auto [u, v, lo, hi] : edges) g.add_edge(u, v, __int128(hi) - lo);
         __int128 supply = 0, demand = 0;
@@ -29,7 +29,7 @@ private:
         }
         if (supply != demand) return nullopt;
         // 補助始点からの流れに閉路は不要なので、戻り辺の容量は supply で足りる。
-        int back = s < 0 ? -1 : g.add_edge(t, s, supply);
+        int back = s < 0 ? -1 : g.add_edge(t, s, min(supply, limit));
         if (supply && g.flow(n, n + 1, supply) != supply) return nullopt;
         vector<Cap> f(edges.size());
         for (int i = 0; i < int(edges.size()); ++i) f[i] = Cap(edges[i].lo + g.get_edge(i));
@@ -63,17 +63,18 @@ public:
     }
 
     optional<vector<Cap>> solve() const {
-        auto result = find_flow(-1, -1);
+        auto result = find_flow(-1, -1, 0);
         if (!result) return nullopt;
         return move(result->second);
     }
 
-    optional<pair<__int128, vector<Cap>>> flow(int s, int t) const {
+    optional<pair<__int128, vector<Cap>>> flow(
+        int s, int t, __int128 limit = numeric_limits<__int128>::max()) const {
         check(s);
         check(t);
-        assert(s != t);
-        auto result = find_flow(s, t);
-        if (!result) return nullopt;
+        assert(s != t && limit >= 0);
+        auto result = find_flow(s, t, limit);
+        if (!result || result->first == limit) return result;
         auto& [value, f] = *result;
         // 補助頂点と戻り辺を除いた残余グラフで、下限を守って増やせるだけ増やす。
         max_flow<__int128> g(n);
@@ -82,7 +83,7 @@ public:
             g.add_edge(u, v, __int128(hi) - f[i]);
             g.add_edge(v, u, __int128(f[i]) - lo);
         }
-        value += g.flow(s, t);
+        value += g.flow(s, t, limit - value);
         for (int i = 0; i < int(edges.size()); ++i)
             f[i] = Cap(f[i] + g.get_edge(2 * i) - g.get_edge(2 * i + 1));
         return result;

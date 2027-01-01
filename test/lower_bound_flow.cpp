@@ -10,12 +10,15 @@ int main() {
     auto ans = g.flow(0, 2);
     assert(ans && ans->first == 7 && ans->second == vector<long long>({4, 4, 3}));
     assert(!g.solve());
+    assert(!g.flow(0, 2, 1));
+    assert(g.flow(0, 2, 2)->first == 2);
     g.add_supply(0, 2);
     g.add_demand(2, 2);
     assert(g.solve() && g.flow(0, 2)->first == 5);
     lower_bound_flow<> big(2);
     for (int i = 0; i < 2; ++i) big.add_edge(0, 1, LLONG_MIN, LLONG_MAX);
     assert(big.flow(0, 1)->first == __int128(2) * LLONG_MAX);
+    assert(big.flow(0, 1, __int128(LLONG_MAX) + 1)->first == __int128(LLONG_MAX) + 1);
     assert(lower_bound_flow<>(0).solve()->empty());
 
     mt19937 rng(175);
@@ -37,13 +40,14 @@ int main() {
             int id = net.add_edge(u, v, lo, hi);
             assert(id == i);
         }
-        int best = -1;
+        int best = -1, limit = rep % 5, limited = -1;
         bool feasible = false;
         auto dfs = [&](auto&& self, int i) -> void {
             if (i == m) {
                 for (int j = 1; j + 1 < n; ++j) if (balance[j]) return;
                 if (balance.front() + balance.back()) return;
                 best = max(best, balance.back());
+                if (balance.back() <= limit) limited = max(limited, balance.back());
                 feasible |= balance.back() == 0;
                 return;
             }
@@ -78,6 +82,12 @@ int main() {
         if (b) {
             assert(b->first == best);
             check(b->second, best);
+        }
+        auto c = net.flow(0, n - 1, limit);
+        assert(bool(c) == (limited >= 0));
+        if (c) {
+            assert(c->first == limited);
+            check(c->second, limited);
         }
     }
 }

@@ -10,6 +10,11 @@ struct min_cost_circulation {
         vector<Cap> flow;
         vector<__int128> potential;
     };
+    struct flow_result {
+        __int128 value, cost;
+        vector<Cap> flow;
+        vector<__int128> potential;
+    };
 
 private:
     struct edge { int u, v; Cap lo, hi; Cost cost; };
@@ -148,6 +153,10 @@ private:
 public:
     explicit min_cost_circulation(int n) : n(n), bounds(n) {}
 
+    int add_edge(int u, int v, Cap hi, Cost cost) {
+        return add_edge(u, v, 0, hi, cost);
+    }
+
     int add_edge(int u, int v, Cap lo, Cap hi, Cost cost) {
         int id = bounds.add_edge(u, v, lo, hi);
         edges.push_back({u, v, lo, hi, cost});
@@ -160,7 +169,20 @@ public:
     optional<result> solve() const {
         auto feasible = bounds.solve();
         if (!feasible) return nullopt;
-        auto& f = *feasible;
+        return optimize(move(*feasible));
+    }
+
+    optional<flow_result> flow(
+        int s, int t, __int128 limit = numeric_limits<__int128>::max()) const {
+        auto feasible = bounds.flow(s, t, limit);
+        if (!feasible) return nullopt;
+        // 循環流による改善では各頂点の収支が変わらないため、最大流量も保たれる。
+        auto ans = optimize(move(feasible->second));
+        return flow_result{feasible->first, ans.cost, move(ans.flow), move(ans.potential)};
+    }
+
+private:
+    result optimize(vector<Cap> f) const {
         scaling solver(n);
         vector<int> pos(edges.size(), -1);
         for (int i = 0; i < int(edges.size()); ++i) {

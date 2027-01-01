@@ -15,12 +15,32 @@ bool possible(int n, const vector<pair<int, int>>& edges, int k, int d) {
 }
 
 int main() {
+    min_cost_circulation<> paths(2);
+    paths.add_edge(0, 1, 5, 4);
+    paths.add_edge(0, 1, 3, 1);
+    auto limited = paths.flow(0, 1, 5);
+    assert(limited && limited->value == 5 && limited->cost == 11);
+    assert(limited->flow == vector<long long>({2, 3}));
+    auto full = paths.flow(0, 1);
+    assert(full && full->value == 8 && full->cost == 23);
+    assert(paths.flow(0, 1, 10)->value == 8);
+
+    min_cost_circulation<> bounded(2);
+    bounded.add_edge(0, 1, 3, 7, 2);
+    assert(!bounded.flow(0, 1, 2));
+    bounded.add_supply(0, 1);
+    bounded.add_demand(1, 1);
+    auto extra = bounded.flow(0, 1, 2);
+    assert(extra && extra->value == 2 && extra->cost == 6);
+
     min_cost_circulation<> g(3);
     g.add_edge(0, 1, 0, 10, -5);
     g.add_edge(1, 2, 0, 10, 1);
     g.add_edge(2, 0, 0, 10, 1);
     auto a = g.solve();
     assert(a && a->cost == -30 && a->flow == vector<long long>({10, 10, 10}));
+    auto zero = g.flow(0, 2, 0);
+    assert(zero && zero->value == 0 && zero->cost == -30);
 
     min_cost_circulation<> h(3);
     h.add_supply(0, 5);
@@ -79,10 +99,18 @@ int main() {
         if (rep % 3 == 0) ++balance[0];
         if (rep % 6 == 0) --balance.back();
         for (int v = 0; v < n; ++v) net.add_supply(v, balance[v]);
-        int best = INT_MAX;
+        int best = INT_MAX, limit = rep % 5, sent = -1, cheapest = INT_MAX;
         auto dfs = [&](auto&& self, int i, int cost) -> void {
             if (i == m) {
                 if (balance == vector<int>(n)) best = min(best, cost);
+                if (n < 2 || balance.front() + balance.back() != 0) return;
+                for (int v = 1; v + 1 < n; ++v) if (balance[v]) return;
+                int value = balance.back();
+                if (0 <= value && value <= limit &&
+                    (value > sent || (value == sent && cost < cheapest))) {
+                    sent = value;
+                    cheapest = cost;
+                }
                 return;
             }
             auto [u, v, lo, hi, c] = edges[i];
@@ -95,22 +123,35 @@ int main() {
             }
         };
         dfs(dfs, 0, 0);
+        auto check = [&](const auto& ans, int value, int expected) {
+            assert(ans.cost == expected && int(ans.flow.size()) == m && int(ans.potential.size()) == n);
+            int cost = 0;
+            auto b = balance;
+            b.front() += value;
+            b.back() -= value;
+            for (int i = 0; i < m; ++i) {
+                auto [u, v, lo, hi, c] = edges[i];
+                int f = ans.flow[i];
+                assert(lo <= f && f <= hi);
+                auto reduced = c + ans.potential[u] - ans.potential[v];
+                assert(f == hi || reduced >= 0);
+                assert(f == lo || reduced <= 0);
+                b[u] -= f;
+                b[v] += f;
+                cost += c * f;
+            }
+            assert(b == vector<int>(n) && cost == expected);
+        };
         auto ans = net.solve();
         assert(bool(ans) == (best != INT_MAX));
-        if (!ans) continue;
-        assert(ans->cost == best && int(ans->flow.size()) == m && int(ans->potential.size()) == n);
-        int cost = 0;
-        for (int i = 0; i < m; ++i) {
-            auto [u, v, lo, hi, c] = edges[i];
-            int f = ans->flow[i];
-            assert(lo <= f && f <= hi);
-            auto reduced = c + ans->potential[u] - ans->potential[v];
-            assert(f == hi || reduced >= 0);
-            assert(f == lo || reduced <= 0);
-            balance[u] -= f;
-            balance[v] += f;
-            cost += c * f;
+        if (ans) check(*ans, 0, best);
+        if (n > 1) {
+            auto res = net.flow(0, n - 1, limit);
+            assert(bool(res) == (sent >= 0));
+            if (res) {
+                assert(res->value == sent);
+                check(*res, sent, cheapest);
+            }
         }
-        assert(balance == vector<int>(n) && cost == best);
     }
 }

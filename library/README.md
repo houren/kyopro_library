@@ -28,7 +28,7 @@
 | 文字列 | [F₂ 上の Rolling Hash](../docs/rolling_hash_f2.md) | 区間のハッシュと要素ごとの XOR の合成 | [実装](string/rolling_hash_f2.cpp) · [テスト](../test/rolling_hash_f2.cpp) |
 | グラフ | [最大流](../docs/max_flow.md) | Dinic 法、FIFO Push–Relabel 法と自動切り替えによる最大流と最小カット | [実装](graph/max_flow.cpp) · [テスト](../test/max_flow.cpp) |
 | グラフ | [下限制約付きフロー](../docs/lower_bound_flow.md) | 需要・供給を満たす実行可能流と追加の最大流 | [実装](graph/lower_bound_flow.cpp) · [テスト](../test/lower_bound_flow.cpp) |
-| グラフ | [最小費用循環流](../docs/min_cost_circulation.md) | 下限・負費用・需要と供給を含む最小費用流とポテンシャル | [実装](graph/min_cost_circulation.cpp) · [テスト](../test/min_cost_circulation.cpp) |
+| グラフ | [最小費用循環流](../docs/min_cost_circulation.md) | 上限付き最小費用最大流、下限・負費用・需要と供給に対応 | [実装](graph/min_cost_circulation.cpp) · [テスト](../test/min_cost_circulation.cpp) |
 | グラフ | [全最小カットの構造](../docs/min_cut_structure.md) | 固定頂点、一意性、始点側に入る条件の依存関係 | [実装](graph/min_cut_structure.cpp) · [テスト](../test/min_cut_structure.cpp) |
 | グラフ | [Pseudoflow](../docs/pseudoflow.md) | 流量を復元せず最小カット値と始点側の頂点集合を取得 | [実装](graph/pseudoflow.cpp) · [テスト](../test/pseudoflow.cpp) |
 | グラフ | [Gomory–Hu Tree](../docs/gomory_hu_tree.md) | 無向グラフの全頂点対の最小カットを木で表現 | [実装](graph/gomory_hu_tree.cpp) · [テスト](../test/gomory_hu_tree.cpp) |
