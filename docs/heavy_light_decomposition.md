@@ -70,3 +70,22 @@ int main(){
     assert(rmq.prod(3, 2, true) == 2);
 }
 ```
+
+## 経路上の辺への一括加算
+
+旧 `hld::apply` のように経路上の辺をまとめて更新する場合は、`path` と [区間加算 BIT](range_add_binary_indexed_tree.md) を組み合わせる。辺の値は外部の BIT だけに保持し、取得時も同じ BIT を参照する。経路の更新・取得は各 $O(\log^2 n)$ 時間。
+
+```cpp
+#include "library/tree/heavy_light_decomposition.cpp"
+#include "library/data_structure/range_add_binary_indexed_tree.cpp"
+
+void example(){
+    vector<vector<int>> g = {{1, 2}, {0, 3}, {0}, {1}};
+    heavy_light_decomposition tree(g);
+    range_add_binary_indexed_tree<> fw(g.size());
+    tree.path(3, 2, [&](int l, int r){ fw.add(l, r, 5); }, true);
+    long long sum = 0;
+    tree.path(1, 2, [&](int l, int r){ sum += fw.sum(l, r); }, true);
+    assert(sum == 10);
+}
+```

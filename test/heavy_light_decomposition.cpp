@@ -2,8 +2,20 @@
 using namespace std;
 #include "library/tree/euler_tour.cpp"
 #include "library/tree/heavy_light_decomposition.cpp"
+#include "library/data_structure/range_add_binary_indexed_tree.cpp"
+
+void check_edge_updates(){
+    vector<vector<int>> g = {{1, 2}, {0, 3}, {0}, {1}};
+    heavy_light_decomposition tree(g);
+    range_add_binary_indexed_tree<> fw(g.size());
+    tree.path(3, 2, [&](int l, int r){ fw.add(l, r, 5); }, true);
+    long long sum = 0;
+    tree.path(1, 2, [&](int l, int r){ sum += fw.sum(l, r); }, true);
+    assert(sum == 10);
+}
 
 int main(){
+    check_edge_updates();
     vector<vector<int>> single(1);
     heavy_light_decomposition zero(single);
     euler_tour plain(single);
@@ -37,6 +49,8 @@ int main(){
         vector<string> label(n);
         for(int i = 0; i < n; ++i) label[i] = to_string(i) + ",";
         heavy_light_decomposition words(g, label, plus<string>{}, string{}, root);
+        range_add_binary_indexed_tree<> fw(n);
+        vector<long long> weight(n);
         for(int t = 0; t < 500; ++t){
             int u = rng() % n, v = rng() % n;
             long long x = int(rng() % 100) - 50;
@@ -65,6 +79,14 @@ int main(){
             int ancestor = l;
             path.push_back(ancestor);
             path.insert(path.end(), tail.rbegin(), tail.rend());
+            if(t % 3){
+                hld.path(u, v, [&](int i, int j){ fw.add(i, j, x); }, true);
+                for(int w : path) if(w != ancestor) weight[w] += x;
+            }
+            long long expected = 0, actual = 0;
+            for(int w : path) if(w != ancestor) expected += weight[w];
+            hld.path(u, v, [&](int i, int j){ actual += fw.sum(i, j); }, true);
+            assert(expected == actual);
             auto check = [&](const auto& tree){
                 assert(tree.get(u) == a[u]);
                 assert(tree.lca(u, v) == ancestor);
