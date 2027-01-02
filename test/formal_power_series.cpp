@@ -35,14 +35,23 @@ int main(){
     auto [q,r] = fps({1,2,1,0}).divmod({1,1,0});
     assert(q == fps({1,1}) && r.empty());
     mt19937 rng(145);
-    for(int n : {1,2,3,7,8,9,39,40,41,63,64,65,127,128,129,513}){
+    for(int n : {1,2,3,7,8,9,39,40,41,47,48,49,63,64,65,127,128,129,513}){
         fps f(n), x(n), y(n);
         for(auto& v : f) v = rng();
         for(int i = 0; i < n; ++i) x[i] = i*i;
         shuffle(x.begin(), x.end(), rng);
         for(int i = 0; i < n; ++i)
             for(int j = n-1; j >= 0; --j) y[i] = y[i] * x[i] + f[j];
+        assert(f.eval(x) == y);
         assert(interpolate(x,y) == f);
+        fps repeated(n, 3);
+        for(int len : {0,1,n-1,n+1,2*n+1}){
+            fps p = f.pre(len);
+            if(len) p.back() = 7;
+            mint value = 0;
+            for(int i = len-1; i >= 0; --i) value = value * 3 + p[i];
+            assert(p.eval(repeated) == fps(n, value));
+        }
         assert(interpolate(x,fps(n)) == fps(n));
         mint c = rng();
         fps shifted(n);

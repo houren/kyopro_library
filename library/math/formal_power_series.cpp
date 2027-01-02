@@ -229,14 +229,44 @@ private:
         return tree;
     }
 
-    vector<mint> eval_tree(vector<formal_power_series> tree) const {
+    vector<mint> eval_tree(const vector<formal_power_series>& tree) const {
         int n = tree.size() / 2;
-        tree[1] = divmod(move(tree[1])).second;
-        for(int i = 2; i < 2 * n; ++i)
-            tree[i] = tree[i / 2].divmod(move(tree[i])).second;
+        // 各節点で f(X)/P(X) の X^-1 から X^-deg(P) までを保持する。
+        auto h = size() > size_t(n) ? divmod(tree[1]).second : *this;
+        h.resize(n);
+        reverse(h.begin(), h.end());
+        formal_power_series denominator(tree[1].rbegin(), tree[1].rend());
+        h = move(h) * denominator.inv(n);
+        h.resize(n);
         vector<mint> result(n);
-        for(int i = 0; i < n; ++i)
-            if(!tree[n + i].empty()) result[i] = tree[n + i][0];
+        auto descend = [&](auto&& self, int i, formal_power_series v) -> void {
+            if(i >= n){
+                result[i-n] = v[0];
+                return;
+            }
+            int m = v.size();
+            bool transform = m > 48;
+            if(transform){
+                v.resize(bit_ceil(unsigned(m)));
+                ntt::forward(v);
+            }
+            for(int j : {2*i, 2*i+1}){
+                const auto& sibling = tree[j^1];
+                int d = sibling.size() - 1;
+                formal_power_series w(sibling.rbegin(), sibling.rend());
+                // 兄弟の積を掛けて分母を子の積にする。巡回積の折り返しは d 次未満。
+                if(transform){
+                    w.resize(v.size());
+                    multiply_transformed(w, v);
+                }else{
+                    w = move(w) * v;
+                }
+                copy(w.begin()+d, w.begin()+m, w.begin());
+                w.resize(m-d);
+                self(self, j, move(w));
+            }
+        };
+        descend(descend, 1, move(h));
         return result;
     }
 
