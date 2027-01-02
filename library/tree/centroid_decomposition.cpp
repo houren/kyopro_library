@@ -8,11 +8,12 @@ private:
     vector<int> par;
 
 public:
-    explicit centroid_decomposition(const vector<vector<int>>& g)
+    template<class G = vector<vector<int>>>
+    explicit centroid_decomposition(const G& g)
         : centroid_decomposition(g, nullptr) {}
 
-    template<class F>
-    centroid_decomposition(const vector<vector<int>>& g, F visit) {
+    template<class F, class G = vector<vector<int>>>
+    centroid_decomposition(const G& g, F visit) {
         assert(g.size() <= INT_MAX);
         int n = g.size();
         par.assign(n, -2);

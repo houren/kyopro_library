@@ -57,13 +57,15 @@ $$
 struct centroid_decomposition {
     struct node { int v, parent, dist; };
     using branch = span<const node>;
-    explicit centroid_decomposition(const vector<vector<int>>& g);
-    template<class F> centroid_decomposition(const vector<vector<int>>& g, F visit);
+    template<class G = vector<vector<int>>> explicit centroid_decomposition(const G& g);
+    template<class F, class G = vector<vector<int>>> centroid_decomposition(const G& g, F visit);
     int parent(int v) const;
 };
 ```
 
-`g` は頂点番号 $[0,n)$ の無向木。各辺を両方向に 1 回ずつ含み、$n$ は `int` に収まること。空なら何もしない。入力を変更せず、再帰を使わない。
+`g` は頂点番号 $[0,n)$ の無向木。各辺を両方向に 1 回ずつ含み、 $n$ は `int` に収まること。空なら何もしない。入力を変更せず、再帰を使わない。
+
+`g.size()` で頂点数を取得でき、`for (int u : g[v])` で隣接頂点を列挙できる型を使う。[graph](graph.md) もそのまま渡せる。重み付きでも `dist` は辺数を表す。
 
 - `visit(int c, span<const branch> branches)` を分解木の親から子の順で各頂点に 1 回呼ぶ。単独の頂点では枝は 0 本。各枝は空でなく、距離の昇順。各要素は元の頂点番号、重心に向かう隣の頂点、重心からの辺数を持つ。参照先の有効期間は呼び出し中のみ。
 - `parent(v)` は分解木での親の重心を返す。分解木の根は -1。上の `node::parent` は元の木での隣接頂点なので区別する。

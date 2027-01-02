@@ -26,6 +26,7 @@
 | データ構造 | [成分集約付き Union-Find](../docs/union_find_monoid.md) | 成分の併合と値の合成 | [実装](data_structure/union_find_monoid.cpp) · [テスト](../test/union_find_monoid.cpp) |
 | アルゴリズム | [Mo のアルゴリズム](../docs/mo.md) | 静的区間クエリを端点の追加・削除で処理 | [実装](algorithm/mo.cpp) · [テスト](../test/mo.cpp) |
 | 文字列 | [F₂ 上の Rolling Hash](../docs/rolling_hash_f2.md) | 区間のハッシュと要素ごとの XOR の合成 | [実装](string/rolling_hash_f2.cpp) · [テスト](../test/rolling_hash_f2.cpp) |
+| グラフ | [隣接リスト](../docs/graph.md) | 重み付きの有向辺・無向辺の追加と辺番号の自動付与 | [実装](graph/graph.cpp) · [テスト](../test/graph.cpp) |
 | グラフ | [Dijkstra 法](../docs/dijkstra.md) | 非負重みの単一始点最短路と経路・辺番号の復元 | [実装](graph/dijkstra.cpp) · [テスト](../test/dijkstra.cpp) |
 | グラフ | [最大流](../docs/max_flow.md) | Dinic 法、FIFO Push–Relabel 法と自動切り替えによる最大流と最小カット | [実装](graph/max_flow.cpp) · [テスト](../test/max_flow.cpp) |
 | グラフ | [下限制約付きフロー](../docs/lower_bound_flow.md) | 需要・供給を満たす実行可能流と追加の最大流 | [実装](graph/lower_bound_flow.cpp) · [テスト](../test/lower_bound_flow.cpp) |
